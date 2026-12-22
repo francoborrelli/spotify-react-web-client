@@ -16,7 +16,7 @@ interface HomeHeaderProps {
   sectionContainer: RefObject<HTMLDivElement | null>;
 }
 
-const SECTIONS = ['ALL', 'ARTISTS', 'TRACKS', 'ALBUMS', 'PLAYLISTS'];
+const SECTIONS = ['ALL', 'ARTISTS', 'TRACKS', 'ALBUMS', 'PLAYLISTS', 'EPISODES'];
 
 export const SearchHeader: FC<HomeHeaderProps> = (props) => {
   const { container, sectionContainer, color } = props;

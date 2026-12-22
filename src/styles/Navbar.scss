@@ -26,6 +26,19 @@
 
   &.library:not(.open) {
     gap: 12px;
+
+    .library-list-container {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .library-list .collapsed {
+      padding-left: 0;
+    }
+
+    .library-card.collapsed {
+      padding: 2px 0;
+    }
   }
 
   &.open {
@@ -427,11 +440,13 @@
     transform 0.1s ease;
 
   svg {
-    fill: #fff !important;
+    fill: #b3b3b3 !important;
     height: 1rem;
     max-width: 16px;
     transform-origin: center;
-    transition: transform 0.2s ease;
+    transition:
+      fill 0.2s ease,
+      transform 0.2s ease;
   }
 
   &:hover {
@@ -452,6 +467,7 @@
     background-color: #3e3e3e;
 
     svg {
+      fill: #fff !important;
       transform: rotate(45deg);
     }
   }

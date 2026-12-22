@@ -1,12 +1,16 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+// Libraries
+import { createSlice } from '@reduxjs/toolkit';
 
-// Interfaces
+// Types
+import type { Track } from '../../interfaces/track';
 import type { Album } from '../../interfaces/albums';
 import type { Artist } from '../../interfaces/artist';
+import type { PayloadAction } from '@reduxjs/toolkit';
 import type { Playlist } from '../../interfaces/playlists';
-import type { Track } from '../../interfaces/track';
 
 type Item = Playlist | Album | Track | Artist;
+
+const MAX_HISTORY_ITEMS = 20;
 
 const initialState: {
   items: Item[];
@@ -21,14 +25,18 @@ const searchHistoryActionsSlice = createSlice({
     setItem(state, action: PayloadAction<Item>) {
       state.items = [
         action.payload,
-        ...state.items.filter((item) => item.id !== action.payload.id),
-      ];
+        ...state.items.filter(
+          (item) => !(item.id === action.payload.id && item.type === action.payload.type)
+        ),
+      ].slice(0, MAX_HISTORY_ITEMS);
     },
     clearItems(state) {
       state.items = [];
     },
     removeItem(state, action: PayloadAction<Item>) {
-      state.items = state.items.filter((item) => item.id !== action.payload.id);
+      state.items = state.items.filter(
+        (item) => !(item.id === action.payload.id && item.type === action.payload.type)
+      );
     },
   },
 });

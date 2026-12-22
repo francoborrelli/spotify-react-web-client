@@ -11,6 +11,7 @@ import { playlistService } from '../../services/playlists';
 
 // Utils
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 // Interface
 import type { Album } from '../../interfaces/albums';
@@ -33,6 +34,7 @@ export const AlbumActionsWrapper: FC<AlbumActionsWrapperProps> = memo((props) =>
 
   const { t } = useTranslation(['playlist']);
 
+  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user?.id);
   const myAlbums = useAppSelector((state) => state.yourLibrary.myAlbums);
@@ -89,16 +91,19 @@ export const AlbumActionsWrapper: FC<AlbumActionsWrapperProps> = memo((props) =>
         const uris = tracks.map((t) => t.uri);
         return playlistService.createPlaylist(user!, { name: album.name }).then((response) => {
           const playlist = response.data;
-          playlistService.addPlaylistItems(playlist.id, uris, playlist.snapshot_id!).then(() => {
-            dispatch(fetchMyPlaylists());
-            message.success(t('Added to playlist'));
-          });
+          return playlistService
+            .addPlaylistItems(playlist.id, uris, playlist.snapshot_id!)
+            .then(() => {
+              dispatch(fetchMyPlaylists());
+              message.success(t('Added to playlist'));
+              navigate(`/playlist/${playlist.id}`);
+            });
         });
       },
     });
 
     return items;
-  }, [myPlaylists, t, handleUserValidation, album.id, album.name, user, dispatch]);
+  }, [myPlaylists, t, handleUserValidation, album.id, album.name, user, dispatch, navigate]);
 
   const { items, shortcuts } = useMemo(() => {
     const items: MenuProps['items'] = [];

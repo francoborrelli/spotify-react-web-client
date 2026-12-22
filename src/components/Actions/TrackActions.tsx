@@ -116,11 +116,12 @@ export const TrackActionsWrapper: FC<TrackActionsWrapperProps> = memo((props) =>
                 .createPlaylist(userId!, { name: track.name })
                 .then((response) => {
                   const playlist = response.data;
-                  playlistService
+                  return playlistService
                     .addPlaylistItems(playlist.id, [track.uri], playlist.snapshot_id!)
                     .then(() => {
                       dispatch(fetchMyPlaylists());
                       message.success(t('Added to playlist'));
+                      navigate(`/playlist/${playlist.id}`);
                     });
                 });
             },

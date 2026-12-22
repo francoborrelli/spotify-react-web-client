@@ -23,6 +23,7 @@ export const PlaylistsSearchSection = memo(() => {
     <div>
       <div>
         <GridItemList
+          horizontalScroll
           items={playlists}
           title={t('Playlists')}
           getDescription={(item: any) => {

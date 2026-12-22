@@ -46,6 +46,7 @@ const SearchTracks = lazy(() => import('./pages/Search/Songs'));
 const LikedSongsPage = lazy(() => import('./pages/LikedSongs'));
 const SearchAlbums = lazy(() => import('./pages/Search/Albums'));
 const SearchPlaylist = lazy(() => import('./pages/Search/Playlists'));
+const SearchEpisodes = lazy(() => import('./pages/Search/Episodes'));
 const SearchPageArtists = lazy(() => import('./pages/Search/Artists'));
 const RecentlySearched = lazy(() => import('./pages/Search/RecentlySearched'));
 
@@ -166,6 +167,10 @@ const RoutesComponent = memo(() => {
             {
               path: 'tracks',
               element: <SearchTracks container={container} />,
+            },
+            {
+              path: 'episodes',
+              element: <SearchEpisodes container={container} />,
             },
             {
               path: '',

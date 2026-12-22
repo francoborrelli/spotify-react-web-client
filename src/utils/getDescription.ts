@@ -1,7 +1,11 @@
+// Types
+import type { Track } from '../interfaces/track';
 import type { Album } from '../interfaces/albums';
 import type { Artist } from '../interfaces/artist';
+import type { Episode } from '../interfaces/episode';
 import type { Playlist } from '../interfaces/playlists';
-import { Track } from '../interfaces/track';
+
+type DescribableItem = Playlist | Album | Artist | Track | Episode;
 
 export const removeHtmlTags = (html: string) => {
   const div = document.createElement('div');
@@ -9,7 +13,7 @@ export const removeHtmlTags = (html: string) => {
   return div.textContent || div.innerText || '';
 };
 
-export const getItemDescription = (item: Playlist | Album | Artist | Track) => {
+export const getItemDescription = (item: DescribableItem) => {
   if (item.type === 'playlist') {
     return getPlaylistDescription(item);
   }
@@ -22,14 +26,14 @@ export const getItemDescription = (item: Playlist | Album | Artist | Track) => {
   return '';
 };
 
-export const getPlaylistDescription = (item: Playlist | Album | Artist | Track) => {
+export const getPlaylistDescription = (item: DescribableItem) => {
   if (item.type === 'playlist') {
     return removeHtmlTags(item.description || '');
   }
   return '';
 };
 
-export const getAlbumDescription = (item: Playlist | Album | Artist | Track) => {
+export const getAlbumDescription = (item: DescribableItem) => {
   if (item.type === 'album') {
     const year = item.release_date.split('-')[0];
     const type = item.album_type === 'album' ? 'Album' : 'Single';

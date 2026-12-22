@@ -9,6 +9,7 @@ export const search = {
   By: 'Por',
   'Browse all': 'Explorar todo',
   Playlists: 'Playlists',
+  Episodes: 'Episodios',
   'Clear recent searches': 'Borrar búsquedas recientes',
   'Recent Searches': 'Búsquedas recientes',
   'Recent searches': 'Búsquedas recientes',

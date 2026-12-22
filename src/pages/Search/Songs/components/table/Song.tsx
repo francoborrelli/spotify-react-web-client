@@ -38,7 +38,6 @@ export const Song = (props: SongProps) => {
         SongViewComponents.TitleWithCover,
         SongViewComponents.Artists,
         SongViewComponents.Album,
-        SongViewComponents.AddedAt,
         (props) => <SongViewComponents.AddToLiked {...props} onLikeRefresh={toggleLike} />,
         SongViewComponents.Time,
         SongViewComponents.Actions,

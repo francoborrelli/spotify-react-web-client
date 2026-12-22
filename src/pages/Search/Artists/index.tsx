@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../../store/store';
 // Components
 import NoSearchResults from '../NoResults';
 import SearchArtistsPageContainer from './container';
+import { Spinner } from '../../../components/spinner/spinner';
 
 // Router
 import { useParams } from 'react-router-dom';
@@ -38,7 +39,7 @@ export const SearchArtistsPage: FC<SearchPageProps> = memo((props) => {
     };
   }, [dispatch, params.search]);
 
-  if (loading) return null;
+  if (loading) return <Spinner loading section='search' />;
 
   if (error || !artists.length) {
     return <NoSearchResults searchValue={params.search || ''} error={error} />;

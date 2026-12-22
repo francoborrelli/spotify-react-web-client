@@ -1,17 +1,23 @@
+// Libraries
+import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+
+// Components
 import { PlayCircle } from './PlayCircle';
 import { TrackActionsWrapper } from '../Actions/TrackActions';
 import { AlbumActionsWrapper } from '../Actions/AlbumActions';
 import { ArtistActionsWrapper } from '../Actions/ArtistActions';
 import { PlayistActionsWrapper } from '../Actions/PlaylistActions';
 
+// Utils
+import { formatEpisodeDuration } from '../../utils';
+
 // Interfaces
 import type { Track } from '../../interfaces/track';
 import type { Album } from '../../interfaces/albums';
 import type { Artist } from '../../interfaces/artist';
+import type { Episode } from '../../interfaces/episode';
 import type { Playlist } from '../../interfaces/playlists';
-
-// Utils
-import { useTranslation } from 'react-i18next';
 
 // Redux
 import { useNavigate } from 'react-router-dom';
@@ -40,8 +46,11 @@ const Card = ({
   context: { context_uri?: string; uris?: string[] };
 }) => {
   const paused = useAppSelector((state) => state.spotify.state?.paused);
-  const contextUri = useAppSelector((state) => state.spotify.state?.context.uri);
-  const isCurrent = contextUri === uri;
+  const contextUri = useAppSelector((state) => state.spotify.state?.context?.uri);
+  const currentUri = useAppSelector(
+    (state) => state.spotify.state?.track_window?.current_track?.uri
+  );
+  const isCurrent = contextUri === uri || currentUri === uri;
 
   return (
     <div
@@ -215,5 +224,41 @@ export const TrackCard = ({
         />
       </div>
     </TrackActionsWrapper>
+  );
+};
+
+export const EpisodeGridCard = ({
+  item,
+  getDescription,
+  onClick,
+}: {
+  item: Episode;
+  onClick?: () => void;
+  getDescription?: (episode: Episode) => string;
+}) => {
+  const defaultDescription = [
+    item.release_date ? dayjs(item.release_date).format('MMM D') : null,
+    item.duration_ms ? formatEpisodeDuration(item.duration_ms) : null,
+  ]
+    .filter(Boolean)
+    .join(' • ');
+
+  const description = getDescription ? getDescription(item) : defaultDescription;
+
+  return (
+    <div onClick={onClick}>
+      <Card
+        uri={item.uri}
+        title={item.name}
+        description={description}
+        context={{ uris: [item.uri] }}
+        image={item.images?.[0]?.url || PLAYLIST_DEFAULT_IMAGE}
+        onClick={() => {
+          if (item.external_urls?.spotify) {
+            window.open(item.external_urls.spotify, '_blank', 'noopener,noreferrer');
+          }
+        }}
+      />
+    </div>
   );
 };

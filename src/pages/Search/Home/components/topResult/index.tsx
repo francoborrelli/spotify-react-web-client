@@ -92,7 +92,6 @@ const Card = memo(
 
 const TrackCard = memo(({ item }: { item: Track }) => {
   const { t } = useTranslation(['search']);
-  const user = useAppSelector((state) => !!state.auth.user);
 
   return (
     <TrackActionsWrapper trigger={['contextMenu']} track={item}>
@@ -102,7 +101,7 @@ const TrackCard = memo(({ item }: { item: Track }) => {
           title={item.name}
           context={{ uris: [item.uri] }}
           image={item.album?.images?.[0]?.url || PLAYLIST_DEFAULT_IMAGE}
-          link={user ? `/album/${item.album.id}` : '/'}
+          link={`/album/${item.album.id}`}
           description={
             <p
               key={item.id}
@@ -173,7 +172,6 @@ const ArtistCard = ({ item }: { item: Artist }) => {
 const AlbumCard = ({ item }: { item: Album }) => {
   const dispatch = useAppDispatch();
   const { t } = useTranslation(['search']);
-  const user = useAppSelector((state) => !!state.auth.user);
 
   return (
     <AlbumActionsWrapper album={item} trigger={['contextMenu']}>
@@ -181,7 +179,7 @@ const AlbumCard = ({ item }: { item: Album }) => {
         <Card
           uri={item.uri}
           title={item.name}
-          link={user ? `/album/${item.id}` : '/'}
+          link={`/album/${item.id}`}
           image={item.images?.[0]?.url || PLAYLIST_DEFAULT_IMAGE}
           context={{ context_uri: item.uri }}
           onClick={() => dispatch(searchHistoryActions.setItem(item))}

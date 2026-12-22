@@ -16,6 +16,7 @@ export const home = {
   ALBUMS: 'Albums',
   TRACKS: 'Songs',
   PLAYLISTS: 'Playlists',
+  EPISODES: 'Episodes',
   you: 'you',
   'Made for you': 'Made for you',
 };

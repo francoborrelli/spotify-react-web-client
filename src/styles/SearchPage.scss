@@ -1,6 +1,8 @@
+@use './variables.scss' as *;
+
 .Search-Page {
-  padding: 20px;
-  margin-top: 80px;
+  padding: 8px 20px 20px;
+  margin-top: 64px;
 
   .section-title {
     color: white;
@@ -50,6 +52,33 @@
     a:hover {
       color: white;
       text-decoration: underline;
+    }
+  }
+
+  .playlist-grid,
+  .horizontal-grid-carousel__track {
+    --min-column-width: 184px;
+
+    @media (max-width: 1200px) {
+      --min-column-width: 168px;
+    }
+
+    @media (max-width: $desktop-small-breakpoint) {
+      --min-column-width: 156px;
+    }
+
+    @media (max-width: $desktop-breakpoint) {
+      --min-column-width: 142px;
+    }
+  }
+
+  .horizontal-grid-carousel {
+    margin-inline: -20px;
+    width: calc(100% + 40px);
+
+    .horizontal-grid-carousel__track {
+      margin-left: 0;
+      padding-inline: 20px;
     }
   }
 }

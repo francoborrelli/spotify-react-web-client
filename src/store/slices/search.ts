@@ -10,13 +10,14 @@ import { querySearch } from '../../services/search';
 import type { RootState } from '../store';
 import type { Album } from '../../interfaces/albums';
 import type { Artist } from '../../interfaces/artist';
+import type { Episode } from '../../interfaces/episode';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { Playlist } from '../../interfaces/playlists';
 import type { Track, TrackWithSave } from '../../interfaces/track';
 
 type Item = Playlist | Album | Track | Artist;
 
-export type SearchSection = 'ALL' | 'ARTISTS' | 'TRACKS' | 'ALBUMS' | 'PLAYLISTS';
+export type SearchSection = 'ALL' | 'ARTISTS' | 'TRACKS' | 'ALBUMS' | 'PLAYLISTS' | 'EPISODES';
 
 interface PageResult<T> {
   items: T[];
@@ -30,6 +31,7 @@ const initialState: {
   artists: Artist[];
   albums: Album[];
   playlists: Playlist[];
+  episodes: Episode[];
   loading: boolean;
   loadingMore: boolean;
   error: string | null;
@@ -39,9 +41,11 @@ const initialState: {
   artistsHasMore: boolean;
   albumsHasMore: boolean;
   playlistsHasMore: boolean;
+  episodesHasMore: boolean;
   currentRequestId: string | null;
 } = {
   playlists: [],
+  episodes: [],
   songs: [],
   artists: [],
   albums: [],
@@ -55,6 +59,7 @@ const initialState: {
   artistsHasMore: false,
   albumsHasMore: false,
   playlistsHasMore: false,
+  episodesHasMore: false,
   currentRequestId: null,
 };
 
@@ -249,6 +254,48 @@ const fetchMoreSongs = createAsyncThunk<PageResult<TrackWithSave>, string, { sta
   }
 );
 
+const fetchEpisodes = createAsyncThunk<PageResult<Episode>, string>(
+  'search/fetchEpisodes',
+  async (query, { signal }) => {
+    const response = await querySearch({ q: query, type: 'episode', limit: 10 }, signal);
+    const page = response.data.episodes;
+    const items = (page?.items ?? []).filter(Boolean);
+    return {
+      items,
+      total: page?.total ?? items.length,
+      hasMore: Boolean(page?.next),
+    };
+  }
+);
+
+const fetchMoreEpisodes = createAsyncThunk<
+  PageResult<Episode>,
+  string,
+  { state: RootState }
+>(
+  'search/fetchMoreEpisodes',
+  async (query, { getState, signal }) => {
+    const { episodes } = getState().search;
+    const response = await querySearch(
+      { q: query, type: 'episode', limit: 10, offset: episodes.length },
+      signal
+    );
+    const page = response.data.episodes;
+    const items = (page?.items ?? []).filter(Boolean);
+    return {
+      items,
+      total: page?.total ?? episodes.length + items.length,
+      hasMore: Boolean(page?.next),
+    };
+  },
+  {
+    condition: (_, { getState }) => {
+      const { loadingMore, episodesHasMore } = getState().search;
+      return !loadingMore && episodesHasMore;
+    },
+  }
+);
+
 export const fetchSearch = createAsyncThunk<
   {
     top: Item | null;
@@ -256,13 +303,14 @@ export const fetchSearch = createAsyncThunk<
     artists: PageResult<Artist>;
     albums: PageResult<Album>;
     playlists: PageResult<Playlist>;
+    episodes: PageResult<Episode>;
   },
   string,
   { state: RootState }
 >('search/fetchSearch', async (query, { getState, signal }) => {
   const isLoggedIn = Boolean(getState().auth.user);
   const response = await querySearch(
-    { q: query, type: 'album,track,artist,playlist', limit: 10 },
+    { q: query, type: 'album,track,artist,playlist,episode', limit: 10 },
     signal
   );
 
@@ -270,11 +318,13 @@ export const fetchSearch = createAsyncThunk<
   const albumsPage = response.data.albums;
   const tracksPage = response.data.tracks;
   const playlistsPage = response.data.playlists;
+  const episodesPage = response.data.episodes;
 
   const artists = (artistsPage?.items ?? []).filter(Boolean);
   const albums = (albumsPage?.items ?? []).filter(Boolean);
   const rawTracks = (tracksPage?.items ?? []).filter(Boolean);
   const playlists = (playlistsPage?.items ?? []).filter(Boolean);
+  const episodes = (episodesPage?.items ?? []).filter(Boolean);
 
   const topItems: Item[] = [artists[0], albums[0], rawTracks[0], playlists[0]].filter(Boolean);
   const lowerQuery = query.trim().toLowerCase();
@@ -309,6 +359,11 @@ export const fetchSearch = createAsyncThunk<
       items: playlists,
       total: playlistsPage?.total ?? playlists.length,
       hasMore: Boolean(playlistsPage?.next),
+    },
+    episodes: {
+      items: episodes,
+      total: episodesPage?.total ?? episodes.length,
+      hasMore: Boolean(episodesPage?.next),
     },
   };
 });
@@ -372,6 +427,8 @@ const searchSlice = createSlice({
       state.albumsHasMore = action.payload.albums.hasMore;
       state.playlists = action.payload.playlists.items;
       state.playlistsHasMore = action.payload.playlists.hasMore;
+      state.episodes = action.payload.episodes.items;
+      state.episodesHasMore = action.payload.episodes.hasMore;
       state.loading = false;
     });
     builder.addCase(fetchSearch.rejected, (state, action) => {
@@ -479,6 +536,31 @@ const searchSlice = createSlice({
     builder.addCase(fetchMoreSongs.rejected, (state) => {
       state.loadingMore = false;
     });
+
+    builder.addCase(fetchEpisodes.pending, (state, action) => {
+      onPending(state, action.meta.requestId);
+    });
+    builder.addCase(fetchEpisodes.fulfilled, (state, action) => {
+      if (state.currentRequestId !== action.meta.requestId) return;
+      state.episodes = action.payload.items;
+      state.episodesHasMore = action.payload.hasMore;
+      state.loading = false;
+    });
+    builder.addCase(fetchEpisodes.rejected, (state, action) => {
+      onRejected(state, action.meta.requestId, action.error);
+    });
+
+    builder.addCase(fetchMoreEpisodes.pending, (state) => {
+      state.loadingMore = true;
+    });
+    builder.addCase(fetchMoreEpisodes.fulfilled, (state, action) => {
+      state.episodes = dedupeById(state.episodes, action.payload.items);
+      state.episodesHasMore = action.payload.hasMore;
+      state.loadingMore = false;
+    });
+    builder.addCase(fetchMoreEpisodes.rejected, (state) => {
+      state.loadingMore = false;
+    });
   },
 });
 
@@ -490,6 +572,8 @@ export const searchActions = {
   fetchMoreAlbums,
   fetchPlaylists,
   fetchMorePlaylists,
+  fetchEpisodes,
+  fetchMoreEpisodes,
   fetchMoreSongs,
   fetchSongs,
   ...searchSlice.actions,

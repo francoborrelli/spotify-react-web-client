@@ -18,6 +18,7 @@ export const home = {
   SONGS: 'Canciones',
   ALBUMS: 'Álbumes',
   PLAYLISTS: 'Playlists',
+  EPISODES: 'Episodios',
   ARTISTS: 'Artistas',
   TRACKS: 'Canciones',
   Preview: 'Vista previa',

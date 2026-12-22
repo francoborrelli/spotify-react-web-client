@@ -243,8 +243,12 @@ export const Search = memo(() => {
           }}
           onBlur={() => setFocused(false)}
           onChange={(e) => {
-            setInputValue(e.target.value);
+            const nextValue = e.target.value;
+            setInputValue(nextValue);
             setDropdownOpen(true);
+            if (!nextValue.trim() && location.pathname.startsWith('/search/')) {
+              navigate('/search');
+            }
           }}
           onKeyDown={onInputKeyDown}
           placeholder={t('SearchPlaceholder')}

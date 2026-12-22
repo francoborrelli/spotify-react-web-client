@@ -65,7 +65,7 @@ export const AppLayout: FC<{ children: ReactElement }> = memo((props) => {
   const leftPanelSize = isTablet
     ? { minSize: pct(10), maxSize: pct(10), defaultSize: pct(10) }
     : libraryCollapsed
-      ? { minSize: 85, maxSize: 85, defaultSize: 85 }
+      ? { minSize: 72, maxSize: 72, defaultSize: 72 }
       : { minSize: 280, maxSize: pct(28), defaultSize: pct(22) };
 
   return (

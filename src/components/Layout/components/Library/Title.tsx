@@ -41,7 +41,7 @@ export const LibraryTitle = memo(() => {
 
   if (collapsed) {
     return (
-      <Flex vertical align='center' gap={12}>
+      <Flex vertical align='center' gap={20}>
         <Tooltip placement='right' title={t('Expand your library')}>
           <button
             style={{

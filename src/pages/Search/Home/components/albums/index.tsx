@@ -23,6 +23,7 @@ export const AlbumsSearchSection = memo(() => {
     <div>
       <div>
         <GridItemList
+          horizontalScroll
           items={albums}
           title={t('Albums')}
           onItemClick={(item) => {

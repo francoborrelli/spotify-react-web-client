@@ -7,6 +7,7 @@ export const search = {
   Artist: 'Artist',
   Playlists: 'Playlists',
   Playlist: 'Playlist',
+  Episodes: 'Episodes',
   Follow: 'Follow',
   Unfollow: 'Unfollow',
   Navigate: 'Navigate',

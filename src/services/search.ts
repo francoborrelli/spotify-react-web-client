@@ -47,6 +47,7 @@ export const querySearch = (
     tracks?: Pagination<Track>;
     artists?: Pagination<Artist>;
     playlists?: Pagination<Playlist>;
+    episodes?: Pagination<Episode>;
   }>(`/search`, { params: { ...params, limit: clampLimit(params.limit) }, signal });
 
 /**

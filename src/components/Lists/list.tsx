@@ -1,6 +1,6 @@
 import { Flex } from 'antd';
 import { Link } from 'react-router-dom';
-import { AlbumCard, ArtistCard, PlaylistCard, TrackCard } from './GridCards';
+import { AlbumCard, ArtistCard, EpisodeGridCard, PlaylistCard, TrackCard } from './GridCards';
 import { ScrollableGridCarousel } from './ScrollableGridCarousel';
 
 // Utils
@@ -11,10 +11,11 @@ import type { FC, ReactNode } from 'react';
 import type { Track } from '../../interfaces/track';
 import type { Album } from '../../interfaces/albums';
 import type { Artist } from '../../interfaces/artist';
+import type { Episode } from '../../interfaces/episode';
 import type { Playlist } from '../../interfaces/playlists';
 import { useAppSelector } from '../../store/store';
 
-type Item = Album | Playlist | Artist | Track;
+type Item = Album | Playlist | Artist | Track | Episode;
 
 export function GridItemComponent(props: {
   item: Item;
@@ -37,6 +38,10 @@ export function GridItemComponent(props: {
 
   if (item.type === 'artist') {
     return <ArtistCard item={item} onClick={onClick} getDescription={getDescription} />;
+  }
+
+  if (item.type === 'episode') {
+    return <EpisodeGridCard item={item} onClick={onClick} getDescription={getDescription} />;
   }
 
   return null;
@@ -63,10 +68,10 @@ export const DeleteButton: FC<{
   );
 };
 
-export function GridItemList(props: {
+export function GridItemList<T extends Item = Item>(props: {
   title?: ReactNode;
   headerClassName?: string;
-  items: Item[];
+  items: T[];
   moreUrl?: string;
   extra?: ReactNode;
   chips?: ReactNode;
@@ -74,9 +79,9 @@ export function GridItemList(props: {
   multipleRows?: boolean;
   horizontalScroll?: boolean;
   headerActionsAlign?: 'center' | 'bottom';
-  onItemClick?: (item: Item) => void;
-  onItemDelete?: (item: Item) => void;
-  getDescription?: (item: Item) => string;
+  onItemClick?: (item: T) => void;
+  onItemDelete?: (item: T) => void;
+  getDescription?: (item: T) => string;
 }) {
   const [t] = useTranslation(['artist']);
   const user = useAppSelector((state) => !!state.auth.user);
@@ -96,7 +101,7 @@ export function GridItemList(props: {
         {onItemDelete ? <DeleteButton onClick={() => onItemDelete(item)} /> : null}
         <GridItemComponent
           item={item}
-          getDescription={getDescription}
+          getDescription={getDescription ? (entry) => getDescription(entry as T) : undefined}
           onClick={onItemClick ? () => onItemClick(item) : undefined}
         />
       </div>
