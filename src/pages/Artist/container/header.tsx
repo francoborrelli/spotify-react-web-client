@@ -41,33 +41,33 @@ export const ArtistHeader: FC<{
     };
   }, [container]);
 
+  const imageUrl = artist?.images?.[0]?.url;
+
   return (
-    <div className='artist-page-header' style={{ position: 'relative' }}>
+    <div
+      className='artist-page-header'
+      style={{
+        position: 'relative',
+        // @ts-ignore
+        '--bgColor': color,
+        '--scroll': Math.min(scroll, 4),
+      }}
+    >
       <div className='under-main-view'>
-        <div
-          style={{
-            // @ts-ignore
-            '--scroll': scroll,
-          }}
-        >
-          <div
-            className='background'
-            style={{ backgroundImage: `url("${artist?.images[0]?.url}")` }}
-          />
-          <div
-            className='background-image'
-            style={{
-              backgroundImage: `url("${artist?.images[0]?.url}")`,
-            }}
-          ></div>
-          <div
-            className='background-gradient'
-            style={{
-              // @ts-ignore
-              '--bgColor': color,
-            }}
-          ></div>
-        </div>
+        {imageUrl ? (
+          <>
+            <div
+              className='artist-header-backdrop'
+              style={{ backgroundImage: `url("${imageUrl}")` }}
+            />
+            <div className='artist-header-portrait'>
+              <img src={imageUrl} alt={artist?.name ?? ''} />
+            </div>
+          </>
+        ) : (
+          <div className='artist-header-backdrop' />
+        )}
+        <div className='background-gradient' />
       </div>
 
       <div className='text-section'>
@@ -84,7 +84,7 @@ export const ArtistHeader: FC<{
               <h1>{artist?.name}</h1>
             </span>
             <span className='listeners'>
-              {artist?.followers?.total ?? 0} {t('followers')}
+              {(artist?.followers?.total ?? 0).toLocaleString()} {t('followers')}
             </span>
           </div>
         </div>

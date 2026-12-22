@@ -4,6 +4,7 @@ import SongView, { SongViewComponents } from '../../../../components/SongsTable/
 
 // Redux
 import { artistActions } from '../../../../store/slices/artist';
+import { likedSongsActions } from '../../../../store/slices/likedSongs';
 import { useAppDispatch, useAppSelector } from '../../../../store/store';
 
 interface SongProps {
@@ -19,7 +20,11 @@ export const Song = (props: SongProps) => {
   const songs = useAppSelector((state) => state.artist.topTracks);
 
   const toggleLike = useCallback(() => {
-    dispatch(artistActions.setTopSongLikeState({ id: song.id, saved: !song.saved }));
+    const nextSaved = !song.saved;
+    dispatch(artistActions.setTopSongLikeState({ id: song.id, saved: nextSaved }));
+    if (!nextSaved) {
+      dispatch(likedSongsActions.removeSong({ id: song.id }));
+    }
   }, [dispatch, song.saved, song.id]);
 
   return (

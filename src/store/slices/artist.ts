@@ -59,7 +59,6 @@ export const fetchArtist = createAsyncThunk<[Artist, boolean, TrackWithSave[], A
     const promises = [
       artistService.fetchArtist(id),
       user ? userService.checkFollowingArtists([id]) : Promise.resolve({ data: [false] }),
-      artistService.fetchArtistTopTracks(id),
       // One combined album request instead of four (one per include_group), to stay under
       // Spotify's tightened rate limit. We partition client-side by `album_type`. Note
       // `appears_on` can no longer be distinguished (the `album_group` field was removed in
@@ -75,16 +74,17 @@ export const fetchArtist = createAsyncThunk<[Artist, boolean, TrackWithSave[], A
     const artist = responses[0].data as Artist;
     const [following] = responses[1].data as boolean[];
 
-    const tracks = (responses[2].data as any).tracks as Track[];
+    const topRes = await artistService.fetchArtistTopTracks(id, artist?.name);
+    const tracks = (topRes.data as any).tracks as Track[];
 
-    const allAlbums = (responses[3].data as Pagination<Album>).items as Album[];
+    const allAlbums = (responses[2].data as Pagination<Album>).items as Album[];
     const albums = allAlbums.filter((a) => a.album_type === 'album');
     const singles = allAlbums.filter((a) => a.album_type === 'single');
     const compilations = allAlbums.filter((a) => a.album_type === 'compilation');
     const appearsOn: Album[] = [];
 
     const extraResponses = await Promise.all([
-      tracks.length
+      user && tracks.length
         ? userService.checkSavedTracks(tracks.map((track) => track.id)).catch(() => ({ data: [] }))
         : Promise.resolve({ data: [] }),
     ]);
@@ -92,7 +92,7 @@ export const fetchArtist = createAsyncThunk<[Artist, boolean, TrackWithSave[], A
     const saved = extraResponses[0].data as boolean[];
     const itemsWithSave: TrackWithSave[] = tracks.map((item, index) => ({
       ...item,
-      saved: saved[index],
+      saved: Boolean(saved[index]),
     }));
 
     return [artist, following, itemsWithSave, [albums, singles, appearsOn, compilations]];

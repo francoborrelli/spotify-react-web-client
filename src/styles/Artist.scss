@@ -22,141 +22,112 @@ body {
 }
 
 .artist-page-header {
+  --header-height: clamp(280px, 38vh, 400px);
+
   position: relative;
   -webkit-box-flex: 1;
   -ms-flex: 1;
   flex: 1;
-  min-height: 0;
+  min-height: var(--header-height);
+  height: var(--header-height);
   overflow: hidden;
+  background-color: var(--bgColor, #282828);
 
-  .background {
-    display: block;
-    height: 100%;
-    left: 0;
+  .under-main-view {
     position: absolute;
-    top: 0;
-    width: 100%;
+    inset: 0;
+    overflow: hidden;
   }
 
-  .background-image {
-    display: block;
-    height: 100%;
-    left: 0;
+  .artist-header-backdrop {
     position: absolute;
-    top: 0;
-    width: 100%;
-
-    -webkit-animation: background-animation 1s linear;
-    animation: background-animation 1s linear;
-    -webkit-animation-delay: calc(var(--scroll) * -1s);
-    animation-delay: calc(var(--scroll) * -1s);
-    -webkit-animation-fill-mode: both;
-    animation-fill-mode: both;
-    -webkit-animation-iteration-count: 1;
-    animation-iteration-count: 1;
-    -webkit-animation-play-state: paused;
-    animation-play-state: paused;
-    opacity: 1;
-    -webkit-transform: scale(calc(1.3 - var(--scroll) * 0.1));
-
-    transform: scale(calc(1.3 - var(--scroll) * 0.1));
-
-    background-attachment: scroll;
-    background-position: 50% 15%;
+    inset: -24px;
+    background-color: var(--bgColor, #282828);
+    background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
-    height: 40vh;
-    min-height: var(--min-fluid-height);
-    content-visibility: auto;
-    contain: strict;
+    filter: blur(40px) saturate(1.35) brightness(0.85);
+    transform: scale(1.12);
   }
 
-  .background-gradient {
-    display: block;
-    height: 100%;
-    left: 0;
+  .artist-header-portrait {
     position: absolute;
     top: 0;
-    width: 100%;
-    height: 42vh;
-    min-height: var(--min-fluid-height);
-    content-visibility: auto;
-    contain: strict;
+    right: 0;
+    height: 100%;
+    width: clamp(280px, 48%, 560px);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.55) 22%,
+      #000 48%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.55) 22%,
+      #000 48%
+    );
 
-    background: linear-gradient(transparent 0, rgba(0, 0, 0, 0.5) 100%), var(--background-noise);
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      transform: scale(calc(1.04 - var(--scroll, 0) * 0.01));
+      transition: transform 0.1s linear;
+    }
 
-    &::after {
-      -webkit-animation: overlay-animation 1s linear;
-      animation: overlay-animation 1s linear;
-      -webkit-animation-delay: calc(var(--scroll) * -1s);
-      animation-delay: calc(var(--scroll) * -1s);
-      -webkit-animation-fill-mode: both;
-      animation-fill-mode: both;
-      -webkit-animation-iteration-count: 1;
-      animation-iteration-count: 1;
-      -webkit-animation-play-state: paused;
-      animation-play-state: paused;
-      background-image: -webkit-gradient(
-          linear,
-          left top,
-          left bottom,
-          from(rgba(0, 0, 0, 0.6)),
-          to(rgba(0, 0, 0, 0.6))
-        ),
-        -webkit-gradient(linear, left top, left bottom, from(var(--bgColor)), to(var(--bgColor)));
-      background-image: linear-gradient($background-color 0, var(--bgColor) 90%),
-        var(--background-noise);
-
-      content: '';
-      height: 40vh;
-      left: 0;
-      min-height: 340px;
-      opacity: calc(var(--scroll) * 0.5);
-      position: absolute;
-      right: 0;
+    @media (max-width: $desktop-breakpoint) {
+      width: 100%;
+      -webkit-mask-image: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.45) 0%,
+        #000 55%
+      );
+      mask-image: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.45) 0%,
+        #000 55%
+      );
     }
   }
 
-  .text-section {
-    --left-sidebar-width: 72;
-    --panel-width: 396;
+  .background-gradient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.22) 0%,
+        rgba(0, 0, 0, 0.08) 40%,
+        transparent 65%
+      ),
+      linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.45) 0%,
+        rgba(0, 0, 0, 0.08) 45%,
+        transparent 100%
+      ),
+      var(--background-noise);
+  }
 
-    height: calc(40vh);
+  .text-section {
+    height: 100%;
     max-height: none;
     color: #fff;
     display: -webkit-box;
     display: -ms-flexbox;
     display: flex;
     position: relative;
+    z-index: 2;
     width: 100%;
 
     padding: 20px;
-    padding-bottom: 15px;
-
-    --fluid-height: clamp(
-      250px,
-      250px + (100vw - var(--left-sidebar-width, 0) * 1px - var(--panel-width, 0) * 1px - 600px) /
-        424 * 150,
-      400px
-    );
-    --min-fluid-height: clamp(
-      250px,
-      250px + (100vw - var(--left-sidebar-width, 0) * 1px - var(--panel-width, 0) * 1px - 600px) /
-        424 * 90,
-      340px
-    );
-    --min-fluid-height-large-header: clamp(
-      280px,
-      280px + (100vw - var(--left-sidebar-width, 0) * 1px - var(--panel-width, 0) * 1px - 600px) /
-        424 * 60,
-      340px
-    );
-    --min-fluid-height-xlarge-header: clamp(
-      350px,
-      350px + (100vw - var(--left-sidebar-width, 0) * 1px - var(--panel-width, 0) * 1px - 600px) /
-        424 * 50,
-      400px
-    );
+    padding-bottom: 18px;
 
     .contentSpacing {
       --content-max-width: 1955px;
@@ -182,6 +153,7 @@ body {
       -ms-flex-pack: end;
       justify-content: flex-end;
       z-index: 0;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
 
       .verifyContainer {
         display: inline-grid;
@@ -332,5 +304,122 @@ body {
     color: #fff;
 
     transform: scale(1.04);
+  }
+}
+
+.artist-liked-section {
+  .artist-liked-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 8px;
+    margin-left: -8px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  .artist-liked-avatar {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+
+    img,
+    .artist-liked-avatar-fallback {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .artist-liked-avatar-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #282828;
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .artist-liked-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: #1ed760;
+      border: 2px solid $background-color;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .artist-liked-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+
+    .artist-liked-count {
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .artist-liked-by {
+      color: #b3b3b3;
+      font-size: 0.875rem;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+.artist-liked-modal {
+  .ant-modal-content {
+    background-color: #181818;
+    color: #fff;
+    border-radius: 8px;
+  }
+
+  .ant-modal-header {
+    background-color: transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 12px;
+  }
+
+  .ant-modal-title {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .ant-modal-close {
+    color: #b3b3b3;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  .artist-liked-modal-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-top: 8px;
   }
 }

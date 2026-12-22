@@ -16,4 +16,8 @@ export const artist = {
   Follow: 'Seguir',
   Unfollow: 'Dejar de seguir',
   'Fans also like': 'A los fans también les gusta',
+  'You Liked': 'Tus Me gusta',
+  song: 'canción',
+  songs: 'canciones',
+  By: 'De',
 };

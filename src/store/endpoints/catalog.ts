@@ -45,12 +45,11 @@ const catalogApi = api.injectEndpoints({
         return runQuery(async () => {
           const user = (getState() as RootState).auth.user;
 
-          const [artistRes, followingRes, topRes, albumsRes, otherRes] = await Promise.all([
+          const [artistRes, followingRes, albumsRes, otherRes] = await Promise.all([
             artistService.fetchArtist(id),
             user
               ? userService.checkFollowingArtists([id])
               : Promise.resolve({ data: [false] as boolean[] }),
-            artistService.fetchArtistTopTracks(id),
             artistService.fetchArtistAlbums(id, {
               limit: 50,
               include_groups: 'album,single,appears_on,compilation' as any,
@@ -58,22 +57,26 @@ const catalogApi = api.injectEndpoints({
             artistService.fetchSimilarArtists(id),
           ]);
 
+          const artist = artistRes.data;
+          const topRes = await artistService.fetchArtistTopTracks(id, artist?.name);
+
           const tracks = (topRes.data as any).tracks as Track[];
-          const saved = tracks.length
-            ? (
-                (await userService
-                  .checkSavedTracks(tracks.map((t) => t.id))
-                  .catch(() => ({ data: [] as boolean[] }))) as { data: boolean[] }
-              ).data
-            : [];
+          const saved =
+            user && tracks.length
+              ? (
+                  (await userService
+                    .checkSavedTracks(tracks.map((t) => t.id))
+                    .catch(() => ({ data: [] as boolean[] }))) as { data: boolean[] }
+                ).data
+              : [];
 
           const all = (albumsRes.data.items as Album[]) ?? [];
 
           return {
             data: {
-              artist: artistRes.data,
+              artist,
               following: (followingRes.data as boolean[])[0],
-              topTracks: tracks.map((t, i) => ({ ...t, saved: saved[i] })),
+              topTracks: tracks.map((t, i) => ({ ...t, saved: Boolean(saved[i]) })),
               albums: all.filter((a) => a.album_type === 'album'),
               singles: all.filter((a) => a.album_type === 'single'),
               compilations: all.filter((a) => a.album_type === 'compilation'),

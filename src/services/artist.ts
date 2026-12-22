@@ -1,4 +1,5 @@
 import axios from '../axios';
+import { querySearch } from './search';
 
 import type { Track } from '../interfaces/track';
 import type { Album } from '../interfaces/albums';
@@ -42,14 +43,33 @@ const fetchArtistAlbums = (
   });
 
 /**
- * @description Get Spotify catalog information about an artist's top tracks by country.
+ * @description Get Spotify catalog information about an artist's top tracks.
+ * `/artists/{id}/top-tracks` was removed by Spotify, so we approximate popular tracks
+ * using a single `/search?type=track&limit=10` query filtered to this artist and sorted
+ * by popularity (same approach used by `getTrackPage`).
  */
-const fetchArtistTopTracks = async (_id: string) => {
-  // `/artists/{id}/top-tracks` was removed (Nov 2024 / Feb 2026) with no replacement. The
-  // previous approximation cost 2 extra requests per artist load, which contributed to
-  // Spotify rate-limiting the account. Return empty so the "Popular" section hides and the
-  // artist page stays cheap (the album/single sections still render).
-  return { data: { tracks: [] as Track[] } };
+const fetchArtistTopTracks = async (id: string, artistName?: string) => {
+  if (!artistName) {
+    return { data: { tracks: [] as Track[] } };
+  }
+
+  const res = await querySearch({
+    q: `artist:"${artistName}"`,
+    type: 'track',
+    limit: 10,
+  }).catch(() => ({ data: { tracks: { items: [] as Track[] } } }));
+
+  const seen = new Set<string>();
+  const tracks = ((res.data.tracks?.items as Track[]) ?? [])
+    .filter((t) => {
+      if (!t || !t.id || seen.has(t.id)) return false;
+      if (!t.artists?.some((a) => a.id === id)) return false;
+      seen.add(t.id);
+      return true;
+    })
+    .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
+
+  return { data: { tracks } };
 };
 
 /**

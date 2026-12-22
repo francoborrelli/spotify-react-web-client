@@ -49,7 +49,7 @@ const ChipsSection: FC<{ activeKey: string; setActiveKey: (str: string) => void 
     if (!chips.length || chips.length === 2) return null;
 
     return (
-      <Space style={{ margin: '0px 15px', marginBottom: 15 }}>
+      <Space wrap size={[8, 8]} style={{ display: 'flex', margin: '12px 15px 24px' }}>
         {chips.map((chip) => (
           <Chip
             key={chip}
