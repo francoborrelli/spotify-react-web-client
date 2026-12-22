@@ -8,6 +8,16 @@ export const PODCAST_SEARCH_MIGHT_LIKE_QUERY = 'podcast';
 
 export const PODCAST_SEARCH_TO_TRY_QUERY = 'podcast';
 
+export const AUDIOBOOK_SEARCH_QUERY = 'audiobook';
+
+export const AUDIOBOOK_FALLBACK_MARKET = 'US';
+
+export const AUDIOBOOK_DEFAULT_IDS = [
+  '18yVqkdbdRvS24c0Ilj2ci',
+  '1HGw3J3NxZO1TP1BTtVhpZ',
+  '7iHfbu1YPACw6oZPAFJtqe',
+];
+
 export const INITIAL_VOLUME = 0.2;
 
 export const PLAYLIST_DEFAULT_IMAGE = `${import.meta.env.BASE_URL}images/playlist.png`;

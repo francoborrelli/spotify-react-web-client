@@ -1,21 +1,30 @@
-// Components
-import { Row } from 'antd';
-import { HomeHeader } from './header';
-import { HomeAllMusicSection } from './sections/AllMusicSection';
-import { HomePodcastSection } from './sections/PodcastSection';
+import { memo, useRef, useState } from 'react';
 
-// Utils
-import { FC, memo, RefObject, useRef, useState } from 'react';
-import useIsMobile from '../../../utils/isMobile';
+// Libraries
+import { Row } from 'antd';
 
 // Store
 import { useAppSelector } from '../../../store/store';
+
+// Components
+import { HomeHeader } from './header';
+import { Spinner } from '../../../components/spinner/spinner';
+import { HomePodcastSection } from './sections/PodcastSection';
+import { HomeAllMusicSection } from './sections/AllMusicSection';
+import { HomeAudiobooksSection } from './sections/AudiobooksSection';
+
+// Utils
+import useIsMobile from '../../../utils/isMobile';
+
+// Types
+import type { FC, RefObject } from 'react';
 
 interface HomePageContainerProps {
   container: RefObject<HTMLDivElement | null>;
 }
 
 const PODCAST_PAGE_COLOR = '#2f2c2a';
+const AUDIOBOOKS_PAGE_COLOR = '#1f3330';
 
 const HomePageContainer: FC<HomePageContainerProps> = memo((props) => {
   const { container } = props;
@@ -25,28 +34,42 @@ const HomePageContainer: FC<HomePageContainerProps> = memo((props) => {
   const sectionContainerRef = useRef<HTMLDivElement>(null);
   const user = useAppSelector((state) => !!state.auth.user);
   const section = useAppSelector((state) => state.home.section);
+  const initialLoaded = useAppSelector((state) => state.home.initialLoaded);
 
-  const pageColor = section === 'PODCAST' ? PODCAST_PAGE_COLOR : color;
+  const pageColor =
+    section === 'PODCAST'
+      ? PODCAST_PAGE_COLOR
+      : section === 'AUDIOBOOKS'
+        ? AUDIOBOOKS_PAGE_COLOR
+        : color;
+
+  const isWaitingForInitialLoad =
+    section !== 'PODCAST' && section !== 'AUDIOBOOKS' && !initialLoaded;
 
   return (
     <div ref={sectionContainerRef}>
       <HomeHeader color={pageColor} container={container} sectionContainer={sectionContainerRef} />
       <div
-        className={`Home-seccion${section === 'PODCAST' ? ' Home-seccion--podcasts' : ''}`}
+        className={`Home-seccion${section === 'PODCAST' ? ' Home-seccion--podcasts' : ''}${user ? ' Home-seccion--authenticated' : ''}`}
         style={{
           // Keep first-section spacing even when TopTracks (or other lead blocks) don't render
-          paddingTop: section === 'PODCAST' ? (isMobile ? 50 : 0) : 70,
-          transition: section === 'PODCAST' ? undefined : 'background 5s',
-          background: `linear-gradient(180deg, ${pageColor} 2%, rgb(18, 18, 18) 11%)`,
+          paddingTop: section === 'PODCAST' ? (isMobile ? 64 : 0) : 92,
+          backgroundColor: pageColor,
         }}
       >
-        <Row gutter={user ? [16, 8] : undefined}>
-          {section === 'PODCAST' ? (
-            <HomePodcastSection />
-          ) : (
-            <HomeAllMusicSection setColor={setColor} />
-          )}
-        </Row>
+        {isWaitingForInitialLoad ? (
+          <Spinner loading section='home' />
+        ) : (
+          <Row className='home-feed-ready' gutter={user ? [16, 0] : undefined}>
+            {section === 'PODCAST' ? (
+              <HomePodcastSection />
+            ) : section === 'AUDIOBOOKS' ? (
+              <HomeAudiobooksSection />
+            ) : (
+              <HomeAllMusicSection setColor={setColor} />
+            )}
+          </Row>
+        )}
       </div>
     </div>
   );

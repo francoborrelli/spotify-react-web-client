@@ -1,16 +1,21 @@
-// Utils
-import { FC, memo, RefObject, useEffect } from 'react';
+import { memo, useEffect } from 'react';
+
+// Store
+import { useAppDispatch } from '../../store/store';
+import { useAppSelector } from '../../store/store';
+import { homeActions } from '../../store/slices/home';
 
 // Components
 import HomePageContainer from './container';
 
-// Interfaces
-import { homeActions } from '../../store/slices/home';
-import { useAppDispatch, useAppSelector } from '../../store/store';
+// Types
+import type { FC, RefObject } from 'react';
 
 interface HomeProps {
   container: RefObject<HTMLDivElement | null>;
 }
+
+const INITIAL_LOAD_MAX_WAIT_MS = 1200;
 
 const Home: FC<HomeProps> = memo((props) => {
   const { container } = props;
@@ -19,17 +24,46 @@ const Home: FC<HomeProps> = memo((props) => {
   const user = useAppSelector((state) => !!state.auth.user);
 
   useEffect(() => {
+    let cancelled = false;
+    const coreRequests: Promise<unknown>[] = [
+      dispatch(homeActions.fetchNewReleases()),
+      dispatch(homeActions.fecthFeaturedPlaylists()),
+    ];
+
     if (user) {
-      dispatch(homeActions.fetchTopTracks());
-      dispatch(homeActions.fetchMadeForYou());
-      dispatch(homeActions.fetchRecentlyPlayed());
+      coreRequests.push(
+        dispatch(homeActions.fetchTopTracks()),
+        dispatch(homeActions.fetchMadeForYou()),
+        dispatch(homeActions.fetchRecentlyPlayed())
+      );
       dispatch(homeActions.fetchPodcastEpisodes());
       dispatch(homeActions.fetchMoreLikeArtists());
+      dispatch(homeActions.fetchRanking());
+      dispatch(homeActions.fetchTrending());
+    } else {
+      coreRequests.push(
+        dispatch(homeActions.fetchRanking()),
+        dispatch(homeActions.fetchTrending())
+      );
     }
-    dispatch(homeActions.fetchRanking());
-    dispatch(homeActions.fetchTrending());
-    dispatch(homeActions.fetchNewReleases());
-    dispatch(homeActions.fecthFeaturedPlaylists());
+
+    let timeoutId: number | undefined;
+    const timeout = new Promise<void>((resolve) => {
+      timeoutId = window.setTimeout(resolve, INITIAL_LOAD_MAX_WAIT_MS);
+    });
+
+    Promise.race([Promise.allSettled(coreRequests), timeout]).then(() => {
+      if (!cancelled) {
+        dispatch(homeActions.setInitialLoaded(true));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      if (timeoutId !== undefined) {
+        window.clearTimeout(timeoutId);
+      }
+    };
   }, [user, dispatch]);
 
   return <HomePageContainer container={container} />;

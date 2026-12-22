@@ -4,8 +4,9 @@ import type { Album } from '../interfaces/albums';
 import type { Artist } from '../interfaces/artist';
 import type { Episode } from '../interfaces/episode';
 import type { Playlist } from '../interfaces/playlists';
+import type { Audiobook } from '../interfaces/audiobook';
 
-type DescribableItem = Playlist | Album | Artist | Track | Episode;
+type DescribableItem = Playlist | Album | Artist | Track | Episode | Audiobook;
 
 export const removeHtmlTags = (html: string) => {
   const div = document.createElement('div');
@@ -22,6 +23,17 @@ export const getItemDescription = (item: DescribableItem) => {
   }
   if (item.type === 'artist') {
     return item.genres?.slice(0, 2).join(', ') ?? '';
+  }
+  if (item.type === 'audiobook') {
+    return (
+      item.authors
+        ?.slice(0, 3)
+        .map((author) => author.name)
+        .filter(Boolean)
+        .join(', ') ||
+      item.publisher ||
+      ''
+    );
   }
   return '';
 };

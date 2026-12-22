@@ -1,6 +1,13 @@
+import { useCallback } from 'react';
+
 // Libraries
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+
+// Store
+import { uiActions } from '../../store/slices/ui';
+import { useAppDispatch } from '../../store/store';
+import { useAppSelector } from '../../store/store';
 
 // Components
 import { PlayCircle } from './PlayCircle';
@@ -12,21 +19,19 @@ import { PlayistActionsWrapper } from '../Actions/PlaylistActions';
 // Utils
 import { formatEpisodeDuration } from '../../utils';
 
-// Interfaces
+// Constants
+import { PLAYLIST_DEFAULT_IMAGE } from '../../constants/spotify';
+
+// Router
+import { useNavigate } from 'react-router-dom';
+
+// Types
 import type { Track } from '../../interfaces/track';
 import type { Album } from '../../interfaces/albums';
 import type { Artist } from '../../interfaces/artist';
 import type { Episode } from '../../interfaces/episode';
 import type { Playlist } from '../../interfaces/playlists';
-
-// Redux
-import { useNavigate } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '../../store/store';
-
-// Constants
-import { PLAYLIST_DEFAULT_IMAGE } from '../../constants/spotify';
-import { uiActions } from '../../store/slices/ui';
-import { useCallback } from 'react';
+import type { Audiobook } from '../../interfaces/audiobook';
 
 const Card = ({
   uri,
@@ -258,6 +263,39 @@ export const EpisodeGridCard = ({
             window.open(item.external_urls.spotify, '_blank', 'noopener,noreferrer');
           }
         }}
+      />
+    </div>
+  );
+};
+
+export const AudiobookGridCard = ({
+  item,
+  getDescription,
+  onClick,
+}: {
+  item: Audiobook;
+  onClick?: () => void;
+  getDescription?: (audiobook: Audiobook) => string;
+}) => {
+  const navigate = useNavigate();
+
+  const authors = item.authors
+    ?.slice(0, 3)
+    .map((author) => author.name)
+    .filter(Boolean)
+    .join(', ');
+
+  const description = getDescription ? getDescription(item) : authors || item.publisher || '';
+
+  return (
+    <div onClick={onClick}>
+      <Card
+        uri={item.uri}
+        title={item.name}
+        description={description}
+        context={{ context_uri: item.uri }}
+        image={item.images?.[0]?.url || PLAYLIST_DEFAULT_IMAGE}
+        onClick={() => navigate(`/audiobook/${item.id}`)}
       />
     </div>
   );

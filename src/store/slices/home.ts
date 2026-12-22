@@ -1,34 +1,45 @@
-import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
+// Libraries
+import { createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk } from '@reduxjs/toolkit';
 
 // Services
 import { userService } from '../../services/users';
 import { albumsService } from '../../services/albums';
 import { artistService } from '../../services/artist';
 import { playerService } from '../../services/player';
+import { searchEpisodes } from '../../services/search';
+import { searchAudiobooks } from '../../services/search';
 import { playlistService } from '../../services/playlists';
+import { audiobooksService } from '../../services/audiobooks';
+import { categoriesService } from '../../services/categories';
 
-// Interfaces
+// Utils
+import { uniq } from '../../utils/collections';
+import { uniqBy } from '../../utils/collections';
+import { groupBy } from '../../utils/collections';
+import { fetchMoreLikeArtistItems } from '../../pages/Home/utils/fetchMoreLikeArtistItems';
+
+// Constants
+import { RANKING_URI } from '../../constants/spotify';
+import { TRENDING_URI } from '../../constants/spotify';
+import { MADE_FOR_YOU_URI } from '../../constants/spotify';
+import { AUDIOBOOK_DEFAULT_IDS } from '../../constants/spotify';
+import { AUDIOBOOK_SEARCH_QUERY } from '../../constants/spotify';
+import { AUDIOBOOK_FALLBACK_MARKET } from '../../constants/spotify';
+import { PODCAST_SEARCH_TO_TRY_QUERY } from '../../constants/spotify';
+import { PODCAST_SEARCH_MIGHT_LIKE_QUERY } from '../../constants/spotify';
+
+// Types
 import type { RootState } from '../store';
 import type { Track } from '../../interfaces/track';
 import type { Album } from '../../interfaces/albums';
 import type { Artist } from '../../interfaces/artist';
-import type { Playlist } from '../../interfaces/playlists';
+import type { PayloadAction } from '@reduxjs/toolkit';
 import type { Episode } from '../../interfaces/episode';
-import { categoriesService } from '../../services/categories';
-import { searchEpisodes } from '../../services/search';
-import { fetchMoreLikeArtistItems } from '../../pages/Home/utils/fetchMoreLikeArtistItems';
+import type { Playlist } from '../../interfaces/playlists';
+import type { Audiobook } from '../../interfaces/audiobook';
 
-// Utils
-import { groupBy, uniq, uniqBy } from '../../utils/collections';
-
-// Constants
-import {
-  MADE_FOR_YOU_URI,
-  PODCAST_SEARCH_MIGHT_LIKE_QUERY,
-  PODCAST_SEARCH_TO_TRY_QUERY,
-  RANKING_URI,
-  TRENDING_URI,
-} from '../../constants/spotify';
+export type HomeSection = 'ALL' | 'MUSIC' | 'PODCAST' | 'AUDIOBOOKS';
 
 export interface MoreLikeArtistSection {
   artist: Artist;
@@ -44,10 +55,14 @@ const initialState: {
   rankings: Playlist[];
   trending: Playlist[];
   recentlyPlayed: (Track | Artist | Album)[];
-  section: 'ALL' | 'MUSIC' | 'PODCAST';
+  section: HomeSection;
   podcastFilter: 'PODCASTS' | 'FOLLOWING';
   episodesMightLike: Episode[];
   episodesToTry: Episode[];
+  audiobooks: Audiobook[];
+  audiobooksLoading: boolean;
+  audiobooksLoaded: boolean;
+  initialLoaded: boolean;
   moreLikeArtists: MoreLikeArtistSection[];
 } = {
   trending: [],
@@ -61,6 +76,10 @@ const initialState: {
   featurePlaylists: [],
   episodesMightLike: [],
   episodesToTry: [],
+  audiobooks: [],
+  audiobooksLoading: false,
+  audiobooksLoaded: false,
+  initialLoaded: false,
   moreLikeArtists: [],
 };
 
@@ -186,6 +205,53 @@ export const fetchPodcastEpisodes = createAsyncThunk('home/fetchPodcastEpisodes'
   return pickUniqueEpisodes([mightLikePool, toTryPool, combinedFallback], 1);
 });
 
+const normalizeAudiobooks = (items: (Audiobook | null | undefined)[] = []) =>
+  items.filter((item): item is Audiobook => !!item?.id && !!item?.name && !!item?.uri);
+
+export const fetchAudiobooks = createAsyncThunk('home/fetchAudiobooks', async () => {
+  let discoveredIds: string[] = [];
+
+  try {
+    const searchRes = await searchAudiobooks({
+      q: AUDIOBOOK_SEARCH_QUERY,
+      limit: 10,
+      market: AUDIOBOOK_FALLBACK_MARKET,
+    });
+    discoveredIds = (searchRes.data.audiobooks?.items || [])
+      .map((item) => item?.id)
+      .filter((id): id is string => Boolean(id));
+  } catch {
+    discoveredIds = [];
+  }
+
+  const ids = uniq([...discoveredIds, ...AUDIOBOOK_DEFAULT_IDS]).slice(0, 50);
+
+  if (!ids.length) {
+    return [];
+  }
+
+  try {
+    const response = await audiobooksService.fetchAudiobooks(ids);
+    const audiobooks = normalizeAudiobooks(response.data.audiobooks);
+
+    if (audiobooks.length) {
+      return uniqBy(audiobooks, 'id');
+    }
+  } catch {
+    // Fall through to fallback market request.
+  }
+
+  try {
+    const fallbackResponse = await audiobooksService.fetchAudiobooks(
+      ids,
+      AUDIOBOOK_FALLBACK_MARKET,
+    );
+    return uniqBy(normalizeAudiobooks(fallbackResponse.data.audiobooks), 'id');
+  } catch {
+    return [];
+  }
+});
+
 export const fetchMoreLikeArtists = createAsyncThunk('home/fetchMoreLikeArtists', async () => {
   // Disabled. This fanned out `GET /artists/{id}/albums` per followed artist on EVERY Home load,
   // which Spotify rate-limits *per endpoint* — that single endpoint was being driven into a 429
@@ -212,7 +278,7 @@ const homeSlice = createSlice({
   name: 'home',
   initialState,
   reducers: {
-    setSection(state, action: PayloadAction<'ALL' | 'MUSIC' | 'PODCAST'>) {
+    setSection(state, action: PayloadAction<HomeSection>) {
       state.section = action.payload;
       if (action.payload !== 'PODCAST') {
         state.podcastFilter = 'PODCASTS';
@@ -220,6 +286,9 @@ const homeSlice = createSlice({
     },
     setPodcastFilter(state, action: PayloadAction<'PODCASTS' | 'FOLLOWING'>) {
       state.podcastFilter = action.payload;
+    },
+    setInitialLoaded(state, action: PayloadAction<boolean>) {
+      state.initialLoaded = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -248,6 +317,18 @@ const homeSlice = createSlice({
       state.episodesMightLike = action.payload.mightLike;
       state.episodesToTry = action.payload.toTry;
     });
+    builder.addCase(fetchAudiobooks.pending, (state) => {
+      state.audiobooksLoading = true;
+    });
+    builder.addCase(fetchAudiobooks.fulfilled, (state, action) => {
+      state.audiobooks = action.payload;
+      state.audiobooksLoading = false;
+      state.audiobooksLoaded = true;
+    });
+    builder.addCase(fetchAudiobooks.rejected, (state) => {
+      state.audiobooksLoading = false;
+      state.audiobooksLoaded = true;
+    });
     builder.addCase(fetchMoreLikeArtists.fulfilled, (state, action) => {
       state.moreLikeArtists = action.payload;
     });
@@ -264,6 +345,7 @@ export const homeActions = {
   fetchRecentlyPlayed,
   fecthFeaturedPlaylists,
   fetchPodcastEpisodes,
+  fetchAudiobooks,
   fetchMoreLikeArtists,
 };
 

@@ -8,6 +8,7 @@ import type { Artist } from '../interfaces/artist';
 import type { Pagination } from '../interfaces/api';
 import type { Episode } from '../interfaces/episode';
 import type { Playlist } from '../interfaces/playlists';
+import type { Audiobook } from '../interfaces/audiobook';
 
 // Feb 2026 reduced `/search`'s max `limit` from 50 to 10. Clamp here so every caller is safe
 // without having to audit each call site; pagination via `offset` still fetches more.
@@ -48,6 +49,7 @@ export const querySearch = (
     artists?: Pagination<Artist>;
     playlists?: Pagination<Playlist>;
     episodes?: Pagination<Episode>;
+    audiobooks?: Pagination<Audiobook>;
   }>(`/search`, { params: { ...params, limit: clampLimit(params.limit) }, signal });
 
 /**
@@ -64,5 +66,22 @@ export const searchEpisodes = (
 ) =>
   axios.get<{ episodes?: Pagination<Episode> }>('/search', {
     params: { ...params, type: 'episode', limit: clampLimit(params.limit) },
+    signal,
+  });
+
+/**
+ * @description Search audiobooks by keyword (`GET /search?type=audiobook`).
+ */
+export const searchAudiobooks = (
+  params: {
+    q: string;
+    limit?: number;
+    offset?: number;
+    market?: string;
+  },
+  signal?: AbortSignal
+) =>
+  axios.get<{ audiobooks?: Pagination<Audiobook> }>('/search', {
+    params: { ...params, type: 'audiobook', limit: clampLimit(params.limit) },
     signal,
   });

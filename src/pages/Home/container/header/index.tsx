@@ -1,15 +1,22 @@
-import { Space } from 'antd';
-import { FC, memo, RefObject } from 'react';
-import Chip from '../../../../components/Chip';
-import { PageHeader } from '../../../../components/Layout/components/Header';
-import { PodcastSegmentedNav } from './PodcastSegmentedNav';
+import { memo } from 'react';
 
-// Utils
+// Libraries
+import { Space } from 'antd';
 import { useTranslation } from 'react-i18next';
 
-// Redux
+// Store
+import { useAppDispatch } from '../../../../store/store';
+import { useAppSelector } from '../../../../store/store';
 import { homeActions } from '../../../../store/slices/home';
-import { useAppDispatch, useAppSelector } from '../../../../store/store';
+
+// Components
+import Chip from '../../../../components/Chip';
+import { PodcastSegmentedNav } from './PodcastSegmentedNav';
+import { PageHeader } from '../../../../components/Layout/components/Header';
+
+// Types
+import type { FC } from 'react';
+import type { RefObject } from 'react';
 
 interface HomeHeaderProps {
   color: string;
@@ -22,6 +29,11 @@ const MAIN_SECTIONS: { key: 'ALL' | 'MUSIC'; label: 'ALL' | 'MUSIC' }[] = [
   { key: 'MUSIC', label: 'MUSIC' },
 ];
 
+const EXTRA_SECTIONS: { key: 'PODCAST' | 'AUDIOBOOKS'; label: 'PODCASTS' | 'AUDIOBOOKS' }[] = [
+  { key: 'PODCAST', label: 'PODCASTS' },
+  { key: 'AUDIOBOOKS', label: 'AUDIOBOOKS' },
+];
+
 const ChipsSection = memo(() => {
   const dispatch = useAppDispatch();
   const [t] = useTranslation(['home']);
@@ -29,7 +41,7 @@ const ChipsSection = memo(() => {
 
   if (section === 'PODCAST') {
     return (
-      <Space className='home-header-filters' wrap size={[4, 4]}>
+      <Space className='home-header-filters' wrap size={[10, 8]}>
         {MAIN_SECTIONS.map((item) => (
           <Chip
             key={item.key}
@@ -39,13 +51,18 @@ const ChipsSection = memo(() => {
           />
         ))}
         <PodcastSegmentedNav />
+        <Chip
+          text={t('AUDIOBOOKS')}
+          active={false}
+          onClick={() => dispatch(homeActions.setSection('AUDIOBOOKS'))}
+        />
       </Space>
     );
   }
 
   return (
-    <Space className='home-header-filters' wrap size={[4, 4]}>
-      {[...MAIN_SECTIONS, { key: 'PODCAST' as const, label: 'PODCASTS' as const }].map((item) => (
+    <Space className='home-header-filters' wrap size={[10, 8]}>
+      {[...MAIN_SECTIONS, ...EXTRA_SECTIONS].map((item) => (
         <Chip
           key={item.key}
           text={t(item.label)}

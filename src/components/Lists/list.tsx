@@ -1,21 +1,33 @@
+// Libraries
 import { Flex } from 'antd';
-import { Link } from 'react-router-dom';
-import { AlbumCard, ArtistCard, EpisodeGridCard, PlaylistCard, TrackCard } from './GridCards';
-import { ScrollableGridCarousel } from './ScrollableGridCarousel';
-
-// Utils
 import { useTranslation } from 'react-i18next';
 
-// Interfaces
-import type { FC, ReactNode } from 'react';
+// Store
+import { useAppSelector } from '../../store/store';
+
+// Components
+import { AlbumCard } from './GridCards';
+import { TrackCard } from './GridCards';
+import { ArtistCard } from './GridCards';
+import { PlaylistCard } from './GridCards';
+import { EpisodeGridCard } from './GridCards';
+import { AudiobookGridCard } from './GridCards';
+import { ScrollableGridCarousel } from './ScrollableGridCarousel';
+
+// Router
+import { Link } from 'react-router-dom';
+
+// Types
+import type { FC } from 'react';
+import type { ReactNode } from 'react';
 import type { Track } from '../../interfaces/track';
 import type { Album } from '../../interfaces/albums';
 import type { Artist } from '../../interfaces/artist';
 import type { Episode } from '../../interfaces/episode';
 import type { Playlist } from '../../interfaces/playlists';
-import { useAppSelector } from '../../store/store';
+import type { Audiobook } from '../../interfaces/audiobook';
 
-type Item = Album | Playlist | Artist | Track | Episode;
+type Item = Album | Playlist | Artist | Track | Episode | Audiobook;
 
 export function GridItemComponent(props: {
   item: Item;
@@ -42,6 +54,10 @@ export function GridItemComponent(props: {
 
   if (item.type === 'episode') {
     return <EpisodeGridCard item={item} onClick={onClick} getDescription={getDescription} />;
+  }
+
+  if (item.type === 'audiobook') {
+    return <AudiobookGridCard item={item} onClick={onClick} getDescription={getDescription} />;
   }
 
   return null;

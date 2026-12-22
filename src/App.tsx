@@ -30,6 +30,7 @@ import { Spinner } from './components/spinner/spinner';
 const Home = lazy(() => import('./pages/Home'));
 const Page404 = lazy(() => import('./pages/404'));
 const AlbumView = lazy(() => import('./pages/Album'));
+const AudiobookView = lazy(() => import('./pages/Audiobook'));
 const GenrePage = lazy(() => import('./pages/Genre'));
 const BrowsePage = lazy(() => import('./pages/Browse'));
 const ArtistPage = lazy(() => import('./pages/Artist'));
@@ -135,6 +136,11 @@ const RoutesComponent = memo(() => {
           element: <PlaylistView container={container} />,
         },
         { path: '/album/:albumId', element: <AlbumView container={container} /> },
+        {
+          public: true,
+          path: '/audiobook/:audiobookId',
+          element: <AudiobookView container={container} />,
+        },
         {
           path: '/artist/:artistId/discography',
           element: <ArtistDiscographyPage container={container} />,

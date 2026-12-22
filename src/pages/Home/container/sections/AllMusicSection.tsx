@@ -1,18 +1,24 @@
-import { Col } from 'antd';
-import { memo, type Dispatch, type SetStateAction } from 'react';
+import { memo } from 'react';
 
-import { FavouriteArtists } from '../../components/favouriteArtists';
-import { FeaturePlaylists } from '../../components/featurePlaylists';
-import { MadeForYou } from '../../components/madeForYou';
-import { MoreLikeArtistSection } from '../../components/moreLikeArtists/MoreLikeArtistSection';
-import { NewReleases } from '../../components/newReleases';
-import { RecentlyPlayed } from '../../components/recentlyPlayed';
-import { Rankings } from '../../components/rankings';
-import { TopMixes } from '../../components/topMixes';
-import { TopTracks } from '../../components/topTracks';
-import { Trending } from '../../components/trending';
-import { YourPlaylists } from '../../components/yourPlaylists';
+// Store
 import { useAppSelector } from '../../../../store/store';
+
+// Components
+import { AnimatedSection } from './AnimatedSection';
+import { TopMixes } from '../../components/topMixes';
+import { Rankings } from '../../components/rankings';
+import { Trending } from '../../components/trending';
+import { TopTracks } from '../../components/topTracks';
+import { MadeForYou } from '../../components/madeForYou';
+import { NewReleases } from '../../components/newReleases';
+import { YourPlaylists } from '../../components/yourPlaylists';
+import { RecentlyPlayed } from '../../components/recentlyPlayed';
+import { FeaturePlaylists } from '../../components/featurePlaylists';
+import { FavouriteArtists } from '../../components/favouriteArtists';
+import { MoreLikeArtistSection } from '../../components/moreLikeArtists/MoreLikeArtistSection';
+
+// Types
+import type { Dispatch, SetStateAction } from 'react';
 
 interface HomeAllMusicSectionProps {
   setColor: Dispatch<SetStateAction<string>>;
@@ -21,95 +27,83 @@ interface HomeAllMusicSectionProps {
 const MoreLikeArtistCol = memo(({ index }: { index: number }) => {
   const user = useAppSelector((state) => !!state.auth.user);
   const section = useAppSelector((state) => state.home.moreLikeArtists[index]);
-
-  if (!user || !section) {
-    return null;
-  }
+  const isVisible = user && !!section?.items?.length;
 
   return (
-    <Col span={24}>
-      <MoreLikeArtistSection section={section} />
-    </Col>
+    <AnimatedSection isVisible={isVisible}>
+      {section ? <MoreLikeArtistSection section={section} /> : null}
+    </AnimatedSection>
   );
 });
 
 export const HomeAllMusicSection = memo(({ setColor }: HomeAllMusicSectionProps) => {
   const user = useAppSelector((state) => !!state.auth.user);
   const section = useAppSelector((state) => state.home.section);
-  const topTracks = useAppSelector((state) => state.home.topTracks);
-  const madeForYou = useAppSelector((state) => state.home.madeForYou);
-  const recentlyPlayed = useAppSelector((state) => state.home.recentlyPlayed);
-
-  const hasTopTracks = !!topTracks?.length;
-  const hasMadeForYou = !!madeForYou?.length;
-  const hasRecentlyPlayed = !!recentlyPlayed?.length;
-  const hasTopMixes = !!madeForYou?.some((p) => p.name?.toLowerCase().includes('mix'));
+  const hasTopTracks = useAppSelector((state) => !!state.home.topTracks?.length);
+  const hasMadeForYou = useAppSelector((state) => !!state.home.madeForYou?.length);
+  const hasRecentlyPlayed = useAppSelector((state) => !!state.home.recentlyPlayed?.length);
+  const hasTopMixes = useAppSelector(
+    (state) => !!state.home.madeForYou?.some((p) => p.name?.toLowerCase().includes('mix'))
+  );
+  const hasFeaturePlaylists = useAppSelector((state) => !!state.home.featurePlaylists?.length);
+  const hasYourPlaylists = useAppSelector((state) => {
+    const userId = state.auth.user?.id;
+    return !!userId && state.yourLibrary.myPlaylists.some((p) => p.owner?.id === userId);
+  });
+  const hasNewReleases = useAppSelector((state) => !!state.home.newReleases?.length);
+  const hasRankings = useAppSelector((state) => !!state.home.rankings?.length);
+  const hasTrending = useAppSelector((state) => !!state.home.trending?.length);
+  const hasFavouriteArtists = useAppSelector((state) => !!state.yourLibrary.myArtists?.length);
 
   return (
     <>
-      {user && hasTopTracks ? (
-        <Col span={24}>
-          <TopTracks setColor={setColor} />
-        </Col>
-      ) : null}
+      <AnimatedSection isVisible={user && hasTopTracks}>
+        <TopTracks setColor={setColor} />
+      </AnimatedSection>
 
-      {user && hasMadeForYou ? (
-        <Col span={24}>
-          <MadeForYou />
-        </Col>
-      ) : null}
+      <AnimatedSection isVisible={user && hasMadeForYou}>
+        <MadeForYou />
+      </AnimatedSection>
 
-      {user && section === 'ALL' && hasRecentlyPlayed ? (
-        <Col span={24}>
-          <RecentlyPlayed />
-        </Col>
-      ) : null}
+      <AnimatedSection isVisible={user && section === 'ALL' && hasRecentlyPlayed}>
+        <RecentlyPlayed />
+      </AnimatedSection>
 
-      {user && hasTopMixes ? (
-        <Col span={24}>
-          <TopMixes />
-        </Col>
-      ) : null}
+      <AnimatedSection isVisible={user && hasTopMixes}>
+        <TopMixes />
+      </AnimatedSection>
 
       <MoreLikeArtistCol index={0} />
 
       <MoreLikeArtistCol index={1} />
 
-      <Col span={24}>
+      <AnimatedSection isVisible={hasFeaturePlaylists}>
         <FeaturePlaylists />
-      </Col>
+      </AnimatedSection>
 
       <MoreLikeArtistCol index={2} />
 
-      {user ? (
-        <Col span={24}>
-          <YourPlaylists />
-        </Col>
-      ) : null}
+      <AnimatedSection isVisible={user && hasYourPlaylists}>
+        <YourPlaylists />
+      </AnimatedSection>
 
-      <Col span={24}>
+      <AnimatedSection isVisible={hasNewReleases}>
         <NewReleases />
-      </Col>
+      </AnimatedSection>
 
-      {!user || section === 'MUSIC' ? (
-        <Col span={24}>
-          <Rankings />
-        </Col>
-      ) : null}
+      <AnimatedSection isVisible={(!user || section === 'MUSIC') && hasRankings}>
+        <Rankings />
+      </AnimatedSection>
 
       <MoreLikeArtistCol index={3} />
 
-      {!user || section === 'MUSIC' ? (
-        <Col span={24}>
-          <Trending />
-        </Col>
-      ) : null}
+      <AnimatedSection isVisible={!user && hasTrending}>
+        <Trending />
+      </AnimatedSection>
 
-      {user && section === 'ALL' ? (
-        <Col span={24}>
-          <FavouriteArtists />
-        </Col>
-      ) : null}
+      <AnimatedSection isVisible={user && section === 'ALL' && hasFavouriteArtists}>
+        <FavouriteArtists />
+      </AnimatedSection>
     </>
   );
 });
