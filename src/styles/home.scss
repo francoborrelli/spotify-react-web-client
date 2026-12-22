@@ -235,7 +235,7 @@
 .playlist-header {
   margin-left: 15px;
   margin-top: 20px;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 
   color: white;
   font-weight: 700;
@@ -246,13 +246,26 @@
     font-size: 1.5rem;
 
     margin-top: 0px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   @media (max-width: 600px) {
     font-size: 1rem;
     margin-top: -5px;
     margin-bottom: 0px;
+  }
+}
+
+.grid-item-list-header {
+  margin-bottom: 4px;
+
+  .playlist-header {
+    margin-bottom: 0;
+  }
+
+  .playlist-subheader {
+    margin-top: 2px;
+    margin-bottom: 0;
   }
 }
 
@@ -293,12 +306,12 @@
   color: #b3b3b3;
   font-size: 0.875rem;
   margin-left: 15px;
-  margin-top: -1rem;
-  margin-bottom: 1rem;
+  margin-top: -0.25rem;
+  margin-bottom: 0.5rem;
   @media (max-width: $desktop-breakpoint) {
     font-size: 0.75rem;
     margin-top: 0rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
     margin-left: 0px;
   }
 }
@@ -342,7 +355,7 @@
 
   border: 0;
   display: grid;
-  gap: var(--grid-gap, 24px);
+  gap: var(--grid-gap, 0px);
   grid-auto-rows: min-content;
   grid-template-columns: repeat(auto-fill, minmax(var(--min-column-width), 1fr));
   margin: 0;
@@ -366,7 +379,6 @@
     content-visibility: visible;
     display: flex;
     flex-wrap: nowrap;
-    gap: 8px;
     grid-auto-rows: unset;
     grid-template-columns: unset;
     grid-template-rows: unset;
@@ -471,25 +483,23 @@
 .made-for-you-home {
   .grid-item-list-header {
     align-items: flex-end;
-    margin-bottom: 16px;
+    margin-bottom: 4px;
   }
 
   .showMore {
-    padding-block: 0 4px;
+    padding-block: 0 2px;
     padding-inline: 16px;
-    padding-bottom: 10px;
   }
 }
 
 .more-like-artist {
   .more-like-artist__header {
     align-items: flex-end;
-    margin-bottom: 16px;
+    margin-bottom: 4px;
   }
 
   .more-like-artist__show-more {
-    padding-block: 0 4px;
-    padding-bottom: 10px;
+    padding-block: 0 2px;
     padding-inline: 16px;
   }
 }
@@ -538,15 +548,15 @@
 
 .home {
   .grid-item-list-header {
-    margin-bottom: 16px;
+    margin-bottom: 4px;
   }
 
   .playlist-header {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
     margin-top: 10px;
 
     @media (max-width: $desktop-breakpoint) {
-      margin-bottom: 8px;
+      margin-bottom: 0;
       margin-top: 0;
     }
 

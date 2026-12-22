@@ -9,7 +9,8 @@ import {
   AddToLibrary,
   AddedToLibrary,
 } from '../Icons';
-import { Dropdown, MenuProps, message } from 'antd';
+import { MenuProps, message } from 'antd';
+import { ActionDropdown, ActionMenuLabel, type ActionShortcut } from './ActionDropdown';
 
 // Services
 import { playerService } from '../../services/player';
@@ -99,9 +100,10 @@ export const TrackActionsWrapper: FC<TrackActionsWrapperProps> = memo((props) =>
   }, [myPlaylists, playlist, handleUserValidation, track.uri, dispatch, t]);
 
   const getItems = () => {
+    const shortcuts: ActionShortcut[] = [];
     const items: MenuProps['items'] = [
       {
-        label: t('Add to playlist'),
+        label: <ActionMenuLabel label={t('Add to playlist')} shortcut='P' />,
         icon: <AddToPlaylist />,
         key: '1',
         children: [
@@ -130,137 +132,155 @@ export const TrackActionsWrapper: FC<TrackActionsWrapperProps> = memo((props) =>
     ];
 
     if (saved !== undefined) {
+      const handleToggleSaved = () => {
+        if (!handleUserValidation(true)) return;
+        if (saved) {
+          userService.deleteTracks([track.id!]).then(() => {
+            dispatch(likedSongsActions.removeSong({ id: track.id! }));
+            dispatch(albumActions.updateTrackLikeState({ id: track.id!, saved: false }));
+            dispatch(artistActions.setTopSongLikeState({ id: track.id!, saved: false }));
+            dispatch(playlistActions.setTrackLikeState({ id: track.id!, saved: false }));
+
+            if (currentSong === track.id) {
+              dispatch(spotifyActions.setLiked({ liked: false }));
+            }
+
+            if (onSavedToggle) onSavedToggle();
+            message.open({
+              type: 'success',
+              content: t('Removed from Liked Songs'),
+            });
+          });
+        } else {
+          userService.saveTracks([track.id!]).then(() => {
+            if (onSavedToggle) onSavedToggle();
+
+            dispatch(albumActions.updateTrackLikeState({ id: track.id!, saved: true }));
+            dispatch(artistActions.setTopSongLikeState({ id: track.id!, saved: true }));
+            dispatch(playlistActions.setTrackLikeState({ id: track.id!, saved: true }));
+
+            dispatch(likedSongsActions.fetchLikeSongs());
+
+            if (currentSong === track.id) {
+              dispatch(spotifyActions.setLiked({ liked: true }));
+            }
+
+            message.open({
+              type: 'success',
+              content: t('Saved to Liked Songs'),
+            });
+          });
+        }
+      };
+
       items.push({
-        label: saved ? t('Remove from Liked Songs') : t('Save to Liked Songs'),
+        label: (
+          <ActionMenuLabel
+            label={saved ? t('Remove from Liked Songs') : t('Save to Liked Songs')}
+            shortcut='L'
+          />
+        ),
         key: '4',
         icon: saved ? (
-          <AddedToLibrary style={{ height: 18, width: 18, marginInlineEnd: 0 }} />
+          <AddedToLibrary style={{ height: 16, width: 16, marginInlineEnd: 0 }} />
         ) : (
-          <AddToLibrary style={{ height: 18, width: 18, marginInlineEnd: 0 }} />
+          <AddToLibrary style={{ height: 16, width: 16, marginInlineEnd: 0 }} />
         ),
-        onClick: () => {
-          if (!handleUserValidation(true)) return;
-          if (saved) {
-            userService.deleteTracks([track.id!]).then(() => {
-              dispatch(likedSongsActions.removeSong({ id: track.id! }));
-              dispatch(albumActions.updateTrackLikeState({ id: track.id!, saved: false }));
-              dispatch(artistActions.setTopSongLikeState({ id: track.id!, saved: false }));
-              dispatch(playlistActions.setTrackLikeState({ id: track.id!, saved: false }));
-
-              if (currentSong === track.id) {
-                dispatch(spotifyActions.setLiked({ liked: false }));
-              }
-
-              if (onSavedToggle) onSavedToggle();
-              message.open({
-                type: 'success',
-                content: t('Removed from Liked Songs'),
-              });
-            });
-          } else {
-            userService.saveTracks([track.id!]).then(() => {
-              if (onSavedToggle) onSavedToggle();
-
-              dispatch(albumActions.updateTrackLikeState({ id: track.id!, saved: true }));
-              dispatch(artistActions.setTopSongLikeState({ id: track.id!, saved: true }));
-              dispatch(playlistActions.setTrackLikeState({ id: track.id!, saved: true }));
-
-              dispatch(likedSongsActions.fetchLikeSongs());
-
-              if (currentSong === track.id) {
-                dispatch(spotifyActions.setLiked({ liked: true }));
-              }
-
-              message.open({
-                type: 'success',
-                content: t('Saved to Liked Songs'),
-              });
-            });
-          }
-        },
+        onClick: handleToggleSaved,
       });
+      shortcuts.push({ key: 'l', onTrigger: handleToggleSaved });
     }
 
     if (canEdit && playlist) {
+      const handleRemoveFromPlaylist = () => {
+        if (!handleUserValidation()) return;
+        return playlistService
+          .removePlaylistItems(playlist!.id, [track.uri], playlist?.snapshot_id!)
+          .then(() => {
+            dispatch(playlistActions.refreshPlaylist(playlist!.id));
+            dispatch(playlistActions.removeTrack({ id: track.uri }));
+            dispatch(yourLibraryActions.fetchMyPlaylists());
+            message.open({
+              type: 'success',
+              content: t('Removed from playlist'),
+            });
+          });
+      };
+
       items.push({
-        label: t('Remove from this playlist'),
+        label: <ActionMenuLabel label={t('Remove from this playlist')} shortcut='D' />,
         key: '2',
         icon: <DeleteIcon />,
-        onClick: () => {
-          if (!handleUserValidation()) return;
-          return playlistService
-            .removePlaylistItems(playlist!.id, [track.uri], playlist?.snapshot_id!)
-            .then(() => {
-              dispatch(playlistActions.refreshPlaylist(playlist!.id));
-              dispatch(playlistActions.removeTrack({ id: track.uri }));
-              dispatch(yourLibraryActions.fetchMyPlaylists());
-              message.open({
-                type: 'success',
-                content: t('Removed from playlist'),
-              });
-            });
-        },
+        onClick: handleRemoveFromPlaylist,
       });
+      shortcuts.push({ key: 'd', onTrigger: handleRemoveFromPlaylist });
     }
+
+    const handleAddToQueue = () => {
+      if (!handleUserValidation(true)) return;
+      return playerService.addToQueue(track.uri).then(() => {
+        dispatch(fetchQueue());
+        message.open({
+          type: 'success',
+          content: t('Added to queue'),
+        });
+      });
+    };
 
     items.push(
       {
-        label: t('Add to queue'),
+        label: <ActionMenuLabel label={t('Add to queue')} shortcut='Q' />,
         key: '3',
         icon: <AddToQueueIcon />,
-        onClick: () => {
-          if (!handleUserValidation(true)) return;
-          return playerService.addToQueue(track.uri).then(() => {
-            dispatch(fetchQueue());
-            message.open({
-              type: 'success',
-              content: t('Added to queue'),
-            });
-          });
-        },
+        onClick: handleAddToQueue,
       },
       { type: 'divider' }
     );
+    shortcuts.push({ key: 'q', onTrigger: handleAddToQueue });
 
     if (!artist) {
+      const handleGoToArtist = () => {
+        navigate(
+          // @ts-ignore
+          `/artist/${track.artists[0]?.id || track.artists[0].uri.split(':').reverse()[0]}`
+        );
+      };
+
       items.push({
-        label: t('Go to artist'),
+        label: <ActionMenuLabel label={t('Go to artist')} shortcut='A' />,
         key: '5',
         icon: <ArtistIcon />,
-        onClick: () => {
-          navigate(
-            // @ts-ignore
-            `/artist/${track.artists[0]?.id || track.artists[0].uri.split(':').reverse()[0]}`
-          );
-        },
+        onClick: handleGoToArtist,
       });
+      shortcuts.push({ key: 'a', onTrigger: handleGoToArtist });
     }
 
     if (!album) {
+      const handleGoToAlbum = () => {
+        if (!userId) {
+          return dispatch(uiActions.openLoginModal(track.album.images[0].url));
+        }
+        // @ts-ignore
+        navigate(`/album/${track.album?.id || track.album.uri.split(':').reverse()[0]}`);
+      };
+
       items.push({
-        label: t('Go to album'),
+        label: <ActionMenuLabel label={t('Go to album')} shortcut='G' />,
         key: '6',
         icon: <AlbumIcon />,
-        onClick: () => {
-          if (!userId) {
-            return dispatch(uiActions.openLoginModal(track.album.images[0].url));
-          }
-          // @ts-ignore
-          navigate(`/album/${track.album?.id || track.album.uri.split(':').reverse()[0]}`);
-        },
+        onClick: handleGoToAlbum,
       });
+      shortcuts.push({ key: 'g', onTrigger: handleGoToAlbum });
     }
 
-    return items;
+    return { items, shortcuts };
   };
 
-  const items = getItems();
+  const { items, shortcuts } = getItems();
 
   return (
-    <>
-      <Dropdown menu={{ items }} trigger={props.trigger}>
-        {children}
-      </Dropdown>
-    </>
+    <ActionDropdown items={items} shortcuts={shortcuts} trigger={props.trigger}>
+      {children}
+    </ActionDropdown>
   );
 });

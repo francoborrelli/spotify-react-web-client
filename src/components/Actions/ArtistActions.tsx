@@ -1,7 +1,8 @@
 import { FC, memo, useCallback, useMemo } from 'react';
 
-import { Dropdown, MenuProps, message } from 'antd';
+import { MenuProps, message } from 'antd';
 import { FollowIcon, UnfollowIcon } from '../Icons';
+import { ActionDropdown, ActionMenuLabel, type ActionShortcut } from './ActionDropdown';
 
 // Utils
 import { useTranslation } from 'react-i18next';
@@ -45,45 +46,50 @@ export const ArtistActionsWrapper: FC<ArtistActionsWrapperProps> = memo((props) 
     return myArtists.some((p) => p.id === id);
   }, [myArtists, artist]);
 
-  const items = useMemo(() => {
+  const { items, shortcuts } = useMemo(() => {
     const items: MenuProps['items'] = [];
+    const shortcuts: ActionShortcut[] = [];
     // @ts-ignore
     const id = artist.id || artist.uri?.split(':').reverse()[0];
+
+    const handleToggleFollow = async () => {
+      if (!handleUserValidation()) return;
+      if (inLibrary) {
+        userService.unfollowArtists([id]).then(() => {
+          message.success(t('Artist unfollowed'));
+          dispatch(yourLibraryActions.fetchMyArtists());
+        });
+      } else {
+        userService.followArtists([id]).then(() => {
+          message.success(t('Artist followed'));
+          dispatch(yourLibraryActions.fetchMyArtists());
+        });
+      }
+    };
 
     if (inLibrary) {
       items.push({
         key: 'remove',
-        label: t('Unfollow'),
+        label: <ActionMenuLabel label={t('Unfollow')} shortcut='F' />,
         icon: <UnfollowIcon />,
-        onClick: async () => {
-          if (!handleUserValidation()) return;
-          userService.unfollowArtists([id]).then(() => {
-            message.success(t('Artist unfollowed'));
-            dispatch(yourLibraryActions.fetchMyArtists());
-          });
-        },
+        onClick: handleToggleFollow,
       });
     } else {
       items.push({
         key: 'add',
-        label: t('Follow'),
+        label: <ActionMenuLabel label={t('Follow')} shortcut='F' />,
         icon: <FollowIcon />,
-        onClick: async () => {
-          if (!handleUserValidation()) return;
-          userService.followArtists([id]).then(() => {
-            message.success(t('Artist followed'));
-            dispatch(yourLibraryActions.fetchMyArtists());
-          });
-        },
+        onClick: handleToggleFollow,
       });
     }
+    shortcuts.push({ key: 'f', onTrigger: handleToggleFollow });
 
-    return items;
+    return { items, shortcuts };
   }, [artist, dispatch, handleUserValidation, inLibrary, t]);
 
   return (
-    <Dropdown menu={{ items }} trigger={props.trigger}>
+    <ActionDropdown items={items} shortcuts={shortcuts} trigger={props.trigger}>
       {children}
-    </Dropdown>
+    </ActionDropdown>
   );
 });
