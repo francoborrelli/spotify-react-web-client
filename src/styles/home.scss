@@ -6,7 +6,7 @@
 
 .home-feed-ready {
   @media (prefers-reduced-motion: no-preference) {
-    animation: homeFeedFadeIn 0.25s ease-out both;
+    animation: homeFeedFadeIn 0.25s ease-out backwards;
   }
 }
 
@@ -746,29 +746,78 @@
 }
 
 .audiobook-page {
-  &__meta {
-    align-items: center;
-    color: rgba(255, 255, 255, 0.8);
+  &__header-content {
+    padding: 32px 30px 24px;
+
+    @media (max-width: $desktop-breakpoint) {
+      padding: 20px 16px;
+    }
+  }
+
+  &__cover-wrap {
+    align-items: flex-end;
     display: flex;
-    flex-wrap: wrap;
+  }
+
+  &__cover {
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    box-shadow: 0 4px 60px rgba(0, 0, 0, 0.5);
+    max-width: 232px;
+    object-fit: cover;
+    width: 100%;
+
+    @media (max-width: 575px) {
+      margin: 0 auto;
+      max-width: 200px;
+    }
+  }
+
+  &__header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__type {
+    color: $text-primary-color;
     font-size: 0.875rem;
-    gap: 6px;
-    margin-top: 8px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  &__title {
+    color: $text-primary-color;
+    font-family: SpotifyMixUITitle, SpotifyMixUI, sans-serif;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    margin: 0;
+    word-break: break-word;
   }
 
   &__authors {
     color: #fff;
+    font-size: 0.9375rem;
     font-weight: 700;
-  }
-
-  &__meta-item {
-    color: rgba(255, 255, 255, 0.78);
+    margin: 4px 0 0;
   }
 
   &__body {
     max-height: none !important;
-    min-height: 360px;
+    min-height: 60vh;
     padding: 24px 30px 48px;
+
+    @media (max-width: $desktop-breakpoint) {
+      padding: 16px 12px 60px;
+    }
+  }
+
+  &__subtitle-meta {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.875rem;
+    margin: 0 0 20px;
   }
 
   &__controls {
@@ -797,35 +846,16 @@
     }
   }
 
-  &__external-link {
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 9999px;
-    color: #fff;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    padding: 6px 16px;
-    text-decoration: none;
-    transition:
-      border-color 0.2s ease,
-      transform 0.15s ease;
-
-    &:hover {
-      border-color: #fff;
-      color: #fff;
-      transform: scale(1.03);
-    }
-  }
-
   &__about {
     margin-bottom: 32px;
     max-width: 780px;
   }
 
-  &__section-title {
+  &__narrator {
     color: #fff;
-    font-size: 1.5rem;
+    font-size: 0.9375rem;
     font-weight: 700;
-    margin: 0 0 14px;
+    margin: 0 0 8px;
   }
 
   &__description {
@@ -833,6 +863,32 @@
     font-size: 0.9375rem;
     line-height: 1.6;
     margin: 0;
+
+    &--clamped {
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      display: -webkit-box;
+      overflow: hidden;
+    }
+  }
+
+  &__toggle-desc {
+    background: transparent;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 700;
+    margin-top: 8px;
+    padding: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__chapters {
+    max-width: 900px;
   }
 
   &__chapters-list {
@@ -890,48 +946,21 @@
   cursor: pointer;
   display: grid;
   gap: 16px;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   padding: 12px 14px;
   transition: background-color 0.15s ease;
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.1);
-
-    .audiobook-chapter__number {
-      display: none;
-    }
-
-    .audiobook-chapter__play {
-      display: inline-flex;
-    }
   }
 
   &--active {
-
-    .audiobook-chapter__title,
-    .audiobook-chapter__number {
+    .audiobook-chapter__title {
       color: #1ed760;
     }
-  }
 
-  &__index {
-    align-items: center;
-    color: #b3b3b3;
-    display: flex;
-    font-size: 0.9375rem;
-    justify-content: center;
-  }
-
-  &__play {
-    align-items: center;
-    color: #fff;
-    display: none;
-    justify-content: center;
-
-    svg {
-      fill: currentColor;
-      height: 16px;
-      width: 16px;
+    .audiobook-chapter__play-btn {
+      background-color: #1ed760;
     }
   }
 
@@ -949,21 +978,38 @@
     white-space: nowrap;
   }
 
-  &__description {
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    color: #b3b3b3;
-    display: -webkit-box;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    margin: 0;
-    overflow: hidden;
-  }
-
   &__duration {
     color: #b3b3b3;
     font-size: 0.8125rem;
+    margin: 0;
     white-space: nowrap;
+  }
+
+  &__play-btn {
+    align-items: center;
+    background-color: #fff;
+    border: none;
+    border-radius: 9999px;
+    color: #000;
+    cursor: pointer;
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 32px;
+    justify-content: center;
+    padding: 0;
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
+    width: 32px;
+
+    svg {
+      height: 14px;
+      width: 14px;
+    }
+
+    &:hover {
+      transform: scale(1.06);
+    }
   }
 }
 

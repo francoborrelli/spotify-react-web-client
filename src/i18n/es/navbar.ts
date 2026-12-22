@@ -8,6 +8,7 @@ export const navbar = {
   'Contact me': 'Contactame',
   'Source code': 'Código fuente',
   SearchPlaceholder: '¿Qué querés reproducir?',
+  'Clear search': 'Borrar búsqueda',
   'Create a new Playlist': 'Crear una nueva Playlist',
   Playlist: 'Playlist',
   'Create a playlist with songs or episodes': 'Crea una playlist con canciones o episodios',

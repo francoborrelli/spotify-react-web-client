@@ -469,7 +469,7 @@ const AudiobookPage: FC<AudiobookPageProps> = memo(({ container }) => {
       </div>
 
       <div
-        className='playlist-list audiobook-page__body'
+        className='audiobook-page__body'
         style={{
           background: `linear-gradient(${new TinyColor(color).darken(18).toHexString()} 0px, ${DEFAULT_PAGE_COLOR} 260px)`,
         }}

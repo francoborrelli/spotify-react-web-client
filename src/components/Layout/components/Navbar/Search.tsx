@@ -1,22 +1,32 @@
-import { Input, Space } from 'antd';
-import type { InputRef } from 'antd';
-import NavigationButton from './NavigationButton';
-import { RecentSearchesDropdown } from './RecentSearchesDropdown';
-import {
-  SearchSuggestionsDropdown,
-  type SuggestionEntry,
-} from './SearchSuggestionsDropdown';
-import { ActiveHomeIcon, BrowseIcon, HomeIcon, SearchIcon } from '../../../Icons';
-
-// Utils
-import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useDebounce } from 'use-debounce';
 
-// Redux
+// Libraries
+import { Input, Space } from 'antd';
+import { useDebounce } from 'use-debounce';
+import { useTranslation } from 'react-i18next';
+
+// Icons
+import { HomeIcon } from '../../../Icons';
+import { BrowseIcon } from '../../../Icons';
+import { SearchIcon } from '../../../Icons';
+import { ActiveHomeIcon } from '../../../Icons';
+import { ClearSearchIcon } from '../../../Icons';
+
+// Store
 import { useAppDispatch, useAppSelector } from '../../../../store/store';
 import { searchHistoryActions } from '../../../../store/slices/searchHistory';
+
+// Components
+import NavigationButton from './NavigationButton';
+import { RecentSearchesDropdown } from './RecentSearchesDropdown';
+import { SearchSuggestionsDropdown } from './SearchSuggestionsDropdown';
+
+// Router
+import { useLocation, useNavigate } from 'react-router-dom';
+
+// Types
+import type { InputRef } from 'antd';
+import type { SuggestionEntry } from './SearchSuggestionsDropdown';
 
 const getSearchQueryFromPath = (pathname: string) => {
   if (!pathname.startsWith('/search/')) return '';
@@ -135,6 +145,16 @@ export const Search = memo(() => {
     setEntries(next);
   }, []);
 
+  const onClearSearch = useCallback(() => {
+    setInputValue('');
+    setActiveIndex(-1);
+    setDropdownOpen(true);
+    if (location.pathname.startsWith('/search/')) {
+      navigate('/search');
+    }
+    inputRef.current?.focus();
+  }, [location.pathname, navigate]);
+
   const activateEntry = useCallback(
     (entry: SuggestionEntry) => {
       if (entry.kind === 'query') {
@@ -213,12 +233,22 @@ export const Search = memo(() => {
         <Input
           ref={inputRef}
           size='large'
-          allowClear
           className='search-input'
           prefix={<SearchIcon />}
           value={inputValue}
           suffix={
             <span className='search-input-suffix'>
+              {inputValue ? (
+                <button
+                  type='button'
+                  className='search-clear-button'
+                  aria-label={t('Clear search')}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={onClearSearch}
+                >
+                  <ClearSearchIcon />
+                </button>
+              ) : null}
               {showShortcut ? (
                 <span className='search-shortcut' aria-hidden>
                   <kbd>{isMac ? '⌘' : 'Ctrl'}</kbd>

@@ -35,6 +35,8 @@ const HomePageContainer: FC<HomePageContainerProps> = memo((props) => {
   const user = useAppSelector((state) => !!state.auth.user);
   const section = useAppSelector((state) => state.home.section);
   const initialLoaded = useAppSelector((state) => state.home.initialLoaded);
+  const audiobooks = useAppSelector((state) => state.home.audiobooks);
+  const audiobooksLoading = useAppSelector((state) => state.home.audiobooksLoading);
 
   const pageColor =
     section === 'PODCAST'
@@ -45,6 +47,8 @@ const HomePageContainer: FC<HomePageContainerProps> = memo((props) => {
 
   const isWaitingForInitialLoad =
     section !== 'PODCAST' && section !== 'AUDIOBOOKS' && !initialLoaded;
+  const isAudiobooksLoading =
+    section === 'AUDIOBOOKS' && audiobooksLoading && !audiobooks.length;
 
   return (
     <div ref={sectionContainerRef}>
@@ -60,7 +64,10 @@ const HomePageContainer: FC<HomePageContainerProps> = memo((props) => {
         {isWaitingForInitialLoad ? (
           <Spinner loading section='home' />
         ) : (
-          <Row className='home-feed-ready' gutter={user ? [16, 0] : undefined}>
+          <Row
+            className={isAudiobooksLoading ? undefined : 'home-feed-ready'}
+            gutter={user ? [16, 0] : undefined}
+          >
             {section === 'PODCAST' ? (
               <HomePodcastSection />
             ) : section === 'AUDIOBOOKS' ? (
