@@ -57,18 +57,18 @@
 
   .playlist-grid,
   .horizontal-grid-carousel__track {
-    --min-column-width: 184px;
+    --min-column-width: 194px;
 
     @media (max-width: 1200px) {
-      --min-column-width: 168px;
+      --min-column-width: 176px;
     }
 
     @media (max-width: $desktop-small-breakpoint) {
-      --min-column-width: 156px;
+      --min-column-width: 164px;
     }
 
     @media (max-width: $desktop-breakpoint) {
-      --min-column-width: 142px;
+      --min-column-width: 148px;
     }
   }
 
