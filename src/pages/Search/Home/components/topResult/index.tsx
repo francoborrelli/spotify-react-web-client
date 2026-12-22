@@ -25,7 +25,7 @@ import type { Artist } from '../../../../../interfaces/artist';
 import type { Playlist } from '../../../../../interfaces/playlists';
 
 // Constants
-import { PLAYLIST_DEFAULT_IMAGE } from '../../../../../constants/spotify';
+import { ARTISTS_DEFAULT_IMAGE, PLAYLIST_DEFAULT_IMAGE } from '../../../../../constants/spotify';
 
 const Card = memo(
   ({
@@ -101,7 +101,7 @@ const TrackCard = memo(({ item }: { item: Track }) => {
           uri={item.uri}
           title={item.name}
           context={{ uris: [item.uri] }}
-          image={item.album.images[0].url}
+          image={item.album?.images?.[0]?.url || PLAYLIST_DEFAULT_IMAGE}
           link={user ? `/album/${item.album.id}` : '/'}
           description={
             <p
@@ -116,7 +116,7 @@ const TrackCard = memo(({ item }: { item: Track }) => {
               <span>{t('Song')}</span>
               <span> • </span>
               {item.artists.slice(0, 3).map((a, i) => (
-                <span>
+                <span key={a.id || i}>
                   <span style={{ color: '#fff' }}>{a.name}</span>
                   {i < item.artists.slice(0, 3).length - 1 ? ', ' : ''}
                 </span>
@@ -160,7 +160,7 @@ const ArtistCard = ({ item }: { item: Artist }) => {
           uri={item.uri}
           title={item.name}
           description={t('Artist')}
-          image={item.images[0]?.url}
+          image={item.images?.[0]?.url || ARTISTS_DEFAULT_IMAGE}
           link={`/artist/${item.id}`}
           context={{ context_uri: item.uri }}
           onClick={() => dispatch(searchHistoryActions.setItem(item))}
@@ -182,7 +182,7 @@ const AlbumCard = ({ item }: { item: Album }) => {
           uri={item.uri}
           title={item.name}
           link={user ? `/album/${item.id}` : '/'}
-          image={item.images[0]?.url}
+          image={item.images?.[0]?.url || PLAYLIST_DEFAULT_IMAGE}
           context={{ context_uri: item.uri }}
           onClick={() => dispatch(searchHistoryActions.setItem(item))}
           description={
@@ -197,7 +197,7 @@ const AlbumCard = ({ item }: { item: Album }) => {
               <span>{t('Album')}</span>
               <span> • </span>
               {item.artists.slice(0, 3).map((a, i) => (
-                <span>
+                <span key={a.id || i}>
                   <span style={{ color: '#fff' }}>{a.name}</span>
                   {i < item.artists.slice(0, 3).length - 1 ? ', ' : ''}
                 </span>

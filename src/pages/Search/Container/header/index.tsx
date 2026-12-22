@@ -42,7 +42,9 @@ export const SearchHeader: FC<HomeHeaderProps> = (props) => {
               text={t(item)}
               active={section === item}
               onClick={() =>
-                navigate(`/search/${params.search}/${item === 'ALL' ? '' : item?.toLowerCase()}`)
+                navigate(
+                  `/search/${encodeURIComponent(params.search || '')}/${item === 'ALL' ? '' : item.toLowerCase()}`
+                )
               }
             />
           ))}

@@ -18,9 +18,19 @@ import { useDebounce } from 'use-debounce';
 import { useAppDispatch, useAppSelector } from '../../../../store/store';
 import { searchHistoryActions } from '../../../../store/slices/searchHistory';
 
-const INITIAL_VALUE = window.location.href.includes('/search/')
-  ? decodeURIComponent(window.location.href.split('/').reverse()[0])
-  : '';
+const getSearchQueryFromPath = (pathname: string) => {
+  if (!pathname.startsWith('/search/')) return '';
+  const segment = pathname.split('/')[2];
+  if (!segment) return '';
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+};
+
+const INITIAL_VALUE =
+  typeof window !== 'undefined' ? getSearchQueryFromPath(window.location.pathname) : '';
 
 const isMac =
   typeof navigator !== 'undefined' &&
@@ -48,13 +58,8 @@ export const Search = memo(() => {
   const debouncedQuery = debouncedValue.trim();
 
   useEffect(() => {
-    if (location.pathname.startsWith('/search/') && location.pathname !== '/search') {
-      const segment = decodeURIComponent(location.pathname.split('/').pop() || '');
-      if (segment && segment !== inputValue) setInputValue(segment);
-    }
-    if (location.pathname === '/search' || location.pathname === '/') {
-      // keep typed value unless leaving search intentionally via browse
-    }
+    const segment = getSearchQueryFromPath(location.pathname);
+    if (segment && segment !== inputValue) setInputValue(segment);
   }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -208,6 +213,7 @@ export const Search = memo(() => {
         <Input
           ref={inputRef}
           size='large'
+          allowClear
           className='search-input'
           prefix={<SearchIcon />}
           value={inputValue}

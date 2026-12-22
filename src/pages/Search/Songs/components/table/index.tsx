@@ -1,23 +1,24 @@
-// Components
-import SongView from './Song';
-import { Divider } from 'antd';
-import { SearchSearchTableHeader } from './header';
+import { memo } from 'react';
 
-// Redux
+// Libraries
+import { Divider } from 'antd';
+import InfiniteScroll from 'react-infinite-scroll-component';
+
+// Store
+import { searchActions } from '../../../../../store/slices/search';
 import { useAppDispatch, useAppSelector } from '../../../../../store/store';
 
-// Interfaces
-import { memo } from 'react';
-import InfiniteScroll from 'react-infinite-scroll-component';
-import { searchActions } from '../../../../../store/slices/search';
+// Components
+import SongView from './Song';
+import { SearchSearchTableHeader } from './header';
 
 export const SearchTracksTable = memo((props: { query: string }) => {
   const dispatch = useAppDispatch();
+
   const tracks = useAppSelector((state) => state.search.songs);
-  const total = useAppSelector((state) => state.search.songsTotal);
+  const hasMore = useAppSelector((state) => state.search.songsHasMore);
 
   const hasTracks = tracks.length > 0;
-  const hasMore = tracks.length < total;
 
   return (
     <div>

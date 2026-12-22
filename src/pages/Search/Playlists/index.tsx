@@ -1,23 +1,29 @@
-import { FC, memo, useEffect } from 'react';
+import { memo, useEffect } from 'react';
 
-import NoSearchResults from '../NoResults';
-import SearchPlaylistPageContainer from './container';
-
-// Utils
-import { useParams } from 'react-router-dom';
-
-// Redux
+// Store
 import { searchActions } from '../../../store/slices/search';
 import { useAppDispatch, useAppSelector } from '../../../store/store';
 
+// Components
+import NoSearchResults from '../NoResults';
+import SearchPlaylistPageContainer from './container';
+
+// Router
+import { useParams } from 'react-router-dom';
+
+// Types
+import type { FC, RefObject } from 'react';
+
 interface SearchPageProps {
-  container: React.RefObject<HTMLDivElement | null>;
+  container: RefObject<HTMLDivElement | null>;
 }
 
 export const SearchPlaylistPage: FC<SearchPageProps> = memo((props) => {
-  const dispatch = useAppDispatch();
   const params = useParams<{ search: string }>();
+  const dispatch = useAppDispatch();
 
+  const error = useAppSelector((state) => state.search.error);
+  const loading = useAppSelector((state) => state.search.loading);
   const playlists = useAppSelector((state) => state.search.playlists);
 
   useEffect(() => {
@@ -25,13 +31,17 @@ export const SearchPlaylistPage: FC<SearchPageProps> = memo((props) => {
   }, [dispatch]);
 
   useEffect(() => {
-    if (params.search) {
-      dispatch(searchActions.fetchPlaylists(params.search));
-    }
+    if (!params.search) return;
+    const promise = dispatch(searchActions.fetchPlaylists(params.search));
+    return () => {
+      promise.abort();
+    };
   }, [dispatch, params.search]);
 
-  if (!playlists) {
-    return <NoSearchResults searchValue={params.search || ''} />;
+  if (loading) return null;
+
+  if (error || !playlists.length) {
+    return <NoSearchResults searchValue={params.search || ''} error={error} />;
   }
 
   return <SearchPlaylistPageContainer {...props} />;

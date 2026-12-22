@@ -100,6 +100,7 @@ export const SearchSuggestionsDropdown = memo(
     }, [query]);
 
     useEffect(() => {
+      const controller = new AbortController();
       let cancelled = false;
       const q = query.trim();
       if (!q) {
@@ -109,7 +110,7 @@ export const SearchSuggestionsDropdown = memo(
       }
 
       setLoading(true);
-      querySearch({ q, type: 'artist,track', limit: 5 })
+      querySearch({ q, type: 'artist,track', limit: 5 }, controller.signal)
         .then(async (response) => {
           if (cancelled) return;
           const nextArtists = (response.data.artists?.items || []).filter(Boolean).slice(0, 3);
@@ -175,6 +176,7 @@ export const SearchSuggestionsDropdown = memo(
 
       return () => {
         cancelled = true;
+        controller.abort();
       };
     }, [query, user]);
 
@@ -297,7 +299,13 @@ export const SearchSuggestionsDropdown = memo(
 
         {showSkeleton ? <SuggestionsSkeleton /> : null}
 
-        {!showSkeleton ? (
+        {!showSkeleton && !entries.length ? (
+          <div className='search-suggestions-dropdown__empty' style={{ padding: '16px 12px', color: '#b3b3b3', fontSize: 13 }}>
+            {t('No results')}
+          </div>
+        ) : null}
+
+        {!showSkeleton && entries.length ? (
         <div className='search-suggestions-dropdown__list'>
           {querySuggestions.map((entry, index) => (
             <button

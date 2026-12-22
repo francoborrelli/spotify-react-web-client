@@ -9,7 +9,7 @@ import { LibraryFilters, SearchArea } from '../Filters';
 import { useAppDispatch, useAppSelector } from '../../../../../store/store';
 import { getLibraryItems } from '../../../../../store/slices/yourLibrary';
 import { GridItemComponent } from '../../../../Lists/list';
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isActiveOnOtherDevice } from '../../../../../store/slices/spotify';
 import useIsMobile from '../../../../../utils/isMobile';
@@ -26,6 +26,40 @@ const YourLibrary = () => {
   const collapsed = useAppSelector(getLibraryCollapsed);
   const user = useAppSelector((state) => !!state.auth.user);
   const activeOnOtherDevice = useAppSelector(isActiveOnOtherDevice);
+  const listRef = useRef<HTMLDivElement>(null);
+  const startSentinelRef = useRef<HTMLDivElement>(null);
+  const endSentinelRef = useRef<HTMLDivElement>(null);
+  const [needsScrollFadeFallback] = useState(
+    () => typeof CSS !== 'undefined' && !CSS.supports('animation-timeline', 'scroll()')
+  );
+
+  useEffect(() => {
+    if (!needsScrollFadeFallback) return;
+    const scroller = listRef.current;
+    const startSentinel = startSentinelRef.current;
+    const endSentinel = endSentinelRef.current;
+    if (!scroller || !startSentinel || !endSentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          scroller.classList.toggle(
+            target === startSentinel ? 'more-start' : 'more-end',
+            !isIntersecting
+          );
+        }
+      },
+      { root: scroller, rootMargin: '1px' }
+    );
+
+    observer.observe(startSentinel);
+    observer.observe(endSentinel);
+
+    return () => {
+      observer.disconnect();
+      scroller.classList.remove('more-start', 'more-end');
+    };
+  }, [needsScrollFadeFallback]);
 
   const heightValue = useMemo(() => {
     let value = 275;
@@ -44,14 +78,21 @@ const YourLibrary = () => {
       <div className='library-list-container'>
         <Col style={collapsed ? {} : COLLAPSED_STYLE}>
           <div
+            ref={listRef}
             className='library-list'
             style={{
               overflowY: 'scroll',
               overflowX: 'hidden',
-              height: `calc(100vh - ${heightValue}px`,
+              height: `calc(100vh - ${heightValue}px)`,
             }}
           >
+            {needsScrollFadeFallback ? (
+              <div ref={startSentinelRef} aria-hidden='true' className='library-list__sentinel' />
+            ) : null}
             {!user ? <AnonymousContent /> : <LoggedContent />}
+            {needsScrollFadeFallback ? (
+              <div ref={endSentinelRef} aria-hidden='true' className='library-list__sentinel' />
+            ) : null}
           </div>
 
           {!user ? (

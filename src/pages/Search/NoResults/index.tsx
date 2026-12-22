@@ -1,18 +1,24 @@
-import { FC, memo } from 'react';
+import { memo } from 'react';
 
-import { useNavigate } from 'react-router-dom';
+// Libraries
 import { useTranslation } from 'react-i18next';
 
-export const NoSearchResults: FC<{ searchValue: string }> = memo((props) => {
+// Router
+import { useNavigate } from 'react-router-dom';
+
+// Types
+import type { FC } from 'react';
+
+export const NoSearchResults: FC<{ searchValue: string; error?: string | null }> = memo((props) => {
   const navigate = useNavigate();
   const [t] = useTranslation(['search']);
 
   return (
     <div className='wrapper'>
       <div className='container'>
-        <h3>{t('No results')}</h3>
+        <h3>{props.error ? t('Search') : t('No results')}</h3>
         <p>
-          {t('No results where found for')} "{props.searchValue}".
+          {props.error ? props.error : `${t('No results where found for')} "${props.searchValue}".`}
         </p>
 
         <button onClick={() => navigate('/')}>{t('Home')}</button>
