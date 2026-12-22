@@ -11,7 +11,7 @@ import useIsMobile from '../../../../utils/isMobile';
 import { getImageAnalysis2 } from '../../../../utils/imageAnyliser';
 
 // Interfaces
-import { memo, useCallback, useEffect, type FC } from 'react';
+import { memo, useCallback, useEffect, useRef, type FC } from 'react';
 import type { Track } from '../../../../interfaces/track';
 
 // Services
@@ -32,6 +32,7 @@ export const HorizontalCard: FC<HorizontalCardProps> = memo(({ item, setColor })
   const imageUrl = item.album?.images?.[0]?.url || PLAYLIST_DEFAULT_IMAGE;
 
   const isMobile = useIsMobile();
+  const dominantColorRef = useRef<string | null>(null);
 
   const onClick = useCallback(() => {
     if (isCurrent) return;
@@ -39,7 +40,19 @@ export const HorizontalCard: FC<HorizontalCardProps> = memo(({ item, setColor })
   }, [isCurrent, item.uri]);
 
   useEffect(() => {
-    if (imageUrl) getImageAnalysis2(imageUrl).then();
+    if (!imageUrl) return;
+    let cancelled = false;
+    getImageAnalysis2(imageUrl).then((r) => {
+      if (cancelled) return;
+      let color = new TinyColor(r);
+      while (color.isLight()) {
+        color = color.darken(10);
+      }
+      dominantColorRef.current = color.toHexString();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [imageUrl]);
 
   return (
@@ -51,12 +64,18 @@ export const HorizontalCard: FC<HorizontalCardProps> = memo(({ item, setColor })
         onMouseEnter={
           !isMobile
             ? () => {
+                if (dominantColorRef.current) {
+                  setColor(dominantColorRef.current);
+                  return;
+                }
                 getImageAnalysis2(imageUrl).then((r) => {
                   let color = new TinyColor(r);
                   while (color.isLight()) {
                     color = color.darken(10);
                   }
-                  setColor(color.toHexString());
+                  const hex = color.toHexString();
+                  dominantColorRef.current = hex;
+                  setColor(hex);
                 });
               }
             : undefined
