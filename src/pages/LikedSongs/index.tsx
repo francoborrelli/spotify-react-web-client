@@ -3,7 +3,7 @@ import { LikedSongsList } from './table';
 import { LikedSongsHeader } from './header';
 
 // Utils
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { getImageAnalysis2 } from '../../utils/imageAnyliser';
 import { FC, RefObject, useEffect, useRef, useState } from 'react';
 
@@ -20,7 +20,7 @@ const LikedSongsPage: FC<{ container: RefObject<HTMLDivElement | null> }> = (pro
 
   useEffect(() => {
     getImageAnalysis2(LIKED_SONGS_IMAGE).then((color) => {
-      const item = tinycolor(color);
+      const item = new TinyColor(color);
       setColor(item.isLight() ? item.darken(10).toHexString() : item.toHexString());
     });
     dispatch(likedSongsActions.fetchLikeSongs());

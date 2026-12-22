@@ -15,7 +15,7 @@ import { RefObject, useEffect, useMemo, useState, type FC } from 'react';
 import { ARTISTS_DEFAULT_IMAGE, PLAYLIST_DEFAULT_IMAGE } from '../../constants/spotify';
 
 // Utils
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { getPlaylistDescription } from '../../utils/getDescription';
 import { sumTracksLength } from '../../utils/spotify/sumTracksLength';
 
@@ -90,7 +90,7 @@ export const PlaylistHeader: FC<PlaylistHeaderProps> = ({ container, color, sect
           width: headerWidth,
           backgroundColor: !activeHeader
             ? 'transparent'
-            : tinycolor(color).darken(10).toRgbString(),
+            : new TinyColor(color).darken(10).toRgbString(),
         }}
       >
         <div

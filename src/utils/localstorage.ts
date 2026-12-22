@@ -21,7 +21,17 @@ export const getFromLocalStorageWithExpiry = (key: string) => {
   if (!itemStr) {
     return null;
   }
-  const item = JSON.parse(itemStr);
+  let item: { value: any; expiry: number } | null = null;
+  try {
+    item = JSON.parse(itemStr);
+  } catch {
+    localStorage.removeItem(key);
+    return null;
+  }
+  if (!item || typeof item !== 'object' || typeof item.expiry !== 'number') {
+    localStorage.removeItem(key);
+    return null;
+  }
   const now = new Date();
   // compare the expiry time of the item with the current time
   if (now.getTime() > item.expiry) {

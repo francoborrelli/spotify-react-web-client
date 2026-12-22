@@ -8,7 +8,7 @@ import { playerService } from '../../../../services/player';
 import { useEffect, useState } from 'react';
 import { getImageAnalysis2 } from '../../../../utils/imageAnyliser';
 import { uiActions } from '../../../../store/slices/ui';
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { AddSongToLibraryButton } from '../../../Actions/AddSongToLibrary';
 import { spotifyActions } from '../../../../store/slices/spotify';
 
@@ -46,7 +46,7 @@ const NowPlayingBarMobile = () => {
   useEffect(() => {
     if (currentSong) {
       getImageAnalysis2(currentSong.album.images[0].url).then((r) => {
-        let color = tinycolor(r);
+        let color = new TinyColor(r);
         while (color.isLight()) {
           color = color.darken(10);
         }

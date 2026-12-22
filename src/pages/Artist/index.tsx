@@ -1,7 +1,7 @@
 import { FC, memo, RefObject, useEffect, useRef, useState } from 'react';
 
 // Utils
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { useParams } from 'react-router-dom';
 import { getImageAnalysis2 } from '../../utils/imageAnyliser';
 
@@ -46,7 +46,7 @@ export const ArtistPage: FC<ArtistPageProps> = memo((props) => {
   useEffect(() => {
     if (artist && artist.images?.length) {
       getImageAnalysis2(artist.images[0].url).then((color) => {
-        setColor(tinycolor(color).darken(20).toString());
+        setColor(new TinyColor(color).darken(20).toString());
       });
     }
   }, [artist]);

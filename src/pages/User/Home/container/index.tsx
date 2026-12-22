@@ -3,7 +3,7 @@ import { useAppSelector } from '../../../../store/store';
 import { DEFAULT_PAGE_COLOR } from '../../../../constants/spotify';
 import UserHoverableMenu from './scrollHoverable';
 import { getImageAnalysis2 } from '../../../../utils/imageAnyliser';
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { UserHeader } from './header';
 import { MyArtistsSection } from '../components/artists';
 import { MyPlaylistsSection } from '../components/playlists';
@@ -22,8 +22,10 @@ export const ProfileContainer: FC<ProfilePageProps> = (props) => {
   useEffect(() => {
     if (user && user.images?.length) {
       getImageAnalysis2(user.images[0].url).then((c) => {
-        const color = tinycolor(c);
-        while (color.isLight()) color.darken(10);
+        let color = new TinyColor(c);
+        while (color.isLight()) {
+          color = color.darken(10);
+        }
         setColor(color.darken(20).toString());
       });
     }

@@ -1,6 +1,10 @@
 import { Tooltip } from 'antd';
-import ReactTimeAgo from 'react-time-ago';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import 'dayjs/locale/es';
 import { useCallback, useMemo } from 'react';
+
+dayjs.extend(relativeTime);
 import { MenuIcon, Pause, Play } from '../Icons';
 import { TrackActionsWrapper } from '../Actions/TrackActions';
 
@@ -211,7 +215,9 @@ const AddedAt = ({ addedAt }: ComponentProps) => {
   if (!addedAt) return null;
   return (
     <p className='text-left tablet-hidden' style={{ flex: 3 }}>
-      <ReactTimeAgo date={new Date(addedAt)} locale={language === 'es' ? 'es-AR' : undefined} />
+      {dayjs(addedAt)
+        .locale(language === 'es' ? 'es' : 'en')
+        .fromNow()}
     </p>
   );
 };

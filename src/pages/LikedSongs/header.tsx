@@ -14,7 +14,7 @@ import { RefObject, useEffect, useState, type FC } from 'react';
 import { LIKED_SONGS_IMAGE } from '../../constants/spotify';
 
 // Utils
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 
 // Redux
 import { useAppSelector } from '../../store/store';
@@ -84,7 +84,7 @@ export const LikedSongsHeader: FC<LikedSongsHeaderProps> = ({
           opacity: !activeHeader ? 0 : 1,
           backgroundColor: !activeHeader
             ? 'transparent'
-            : tinycolor(color).darken(10).toRgbString(),
+            : new TinyColor(color).darken(10).toRgbString(),
         }}
       >
         <Space>

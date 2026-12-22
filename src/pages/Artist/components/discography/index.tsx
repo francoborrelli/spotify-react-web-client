@@ -6,7 +6,7 @@ import Chip from '../../../../components/Chip';
 import { GridItemList } from '../../../../components/Lists/list';
 
 // Utils
-import { orderBy } from 'lodash';
+import { orderBy } from '../../../../utils/collections';
 import { useTranslation } from 'react-i18next';
 import { getAlbumDescription } from '../../../../utils/getDescription';
 

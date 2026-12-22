@@ -1,7 +1,6 @@
 /* eslint-disable jsx-a11y/alt-text */
-import { Col, message, Modal, Row } from 'antd';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form';
+import { Col, Form, Input, message, Modal, Row } from 'antd';
+import { memo, useCallback, useEffect, useState } from 'react';
 
 // Redux
 import { refreshPlaylist } from '../../store/slices/playlist';
@@ -18,9 +17,6 @@ import { playlistService } from '../../services/playlists';
 // Constants
 import { PLAYLIST_DEFAULT_IMAGE } from '../../constants/spotify';
 
-// Interfaces
-import type { FormInstance } from 'antd/lib';
-
 const toBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -31,7 +27,7 @@ const toBase64 = (file: File): Promise<string> =>
 
 export const EditPlaylistModal = memo(() => {
   const dispatch = useAppDispatch();
-  const formRef = useRef<FormInstance>(null);
+  const [form] = Form.useForm<{ name: string; description?: string }>();
   const { t } = useTranslation(['playlist']);
   const currentPlaylist = useAppSelector((state) => state.playlist.playlist);
   const playlist = useAppSelector((state) => state.editPlaylistModal.playlist);
@@ -53,12 +49,12 @@ export const EditPlaylistModal = memo(() => {
 
   useEffect(() => {
     if (playlist) {
-      formRef.current?.setFieldsValue({
+      form.setFieldsValue({
         name: playlist.name,
-        description: playlist.description,
+        description: playlist.description ?? undefined,
       });
     }
-  }, [playlist]);
+  }, [form, playlist]);
 
   const onClose = useCallback(() => {
     dispatch(editPlaylistModalActions.setPlaylist({ playlist: null }));
@@ -86,13 +82,16 @@ export const EditPlaylistModal = memo(() => {
           </h1>
         }
       >
-        <ProForm
-          formRef={formRef}
+        <Form
+          form={form}
+          layout='vertical'
           style={{ marginTop: 10 }}
           onFinish={async (values) => {
             try {
               setLoading(true);
-              const promises = [playlistService.changePlaylistDetails(playlist!.id, values)];
+              const promises: Promise<unknown>[] = [
+                playlistService.changePlaylistDetails(playlist!.id, values),
+              ];
               if (file) {
                 const base64File = await toBase64(file);
                 const contentType = file.type;
@@ -115,28 +114,10 @@ export const EditPlaylistModal = memo(() => {
               }
 
               dispatch(editPlaylistModalActions.setPlaylist({ playlist: null }));
-
-              return true;
             } catch (error) {
               setLoading(false);
               message.error('Failed to update playlist');
-              return false;
             }
-          }}
-          submitter={{
-            render: (props) => (
-              <div>
-                <div style={{ textAlign: 'right' }}>
-                  <button
-                    disabled={loading}
-                    className='edit-playlist-submit-button'
-                    onClick={props.submit || props.onSubmit}
-                  >
-                    <span>{t('Save')}</span>
-                  </button>
-                </div>
-              </div>
-            ),
           }}
         >
           <Row gutter={[16, 16]}>
@@ -177,19 +158,27 @@ export const EditPlaylistModal = memo(() => {
               </div>
             </Col>
             <Col span={16}>
-              <ProFormText
-                placeholder={'Add a name'}
-                name={'name'}
-                rules={[{ required: true, message: '' }]}
-              />
-              <ProFormTextArea
-                name={'description'}
-                placeholder={'Add an optional description'}
-                fieldProps={{ autoSize: { minRows: 4 } }}
-              />
+              <Form.Item name='name' rules={[{ required: true, message: '' }]}>
+                <Input placeholder='Add a name' />
+              </Form.Item>
+              <Form.Item name='description'>
+                <Input.TextArea
+                  placeholder='Add an optional description'
+                  autoSize={{ minRows: 4 }}
+                />
+              </Form.Item>
             </Col>
           </Row>
-        </ProForm>
+          <div style={{ textAlign: 'right' }}>
+            <button
+              type='submit'
+              disabled={loading}
+              className='edit-playlist-submit-button'
+            >
+              <span>{t('Save')}</span>
+            </button>
+          </div>
+        </Form>
       </Modal>
     </>
   );

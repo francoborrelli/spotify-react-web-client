@@ -2,7 +2,7 @@
 import { RefObject, useEffect, useState, type FC } from 'react';
 
 // Utils
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { useAppSelector } from '../../../../store/store';
 import { getLibraryCollapsed, isRightLayoutOpen } from '../../../../store/slices/ui';
 
@@ -69,7 +69,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
         style={{
           width: headerWidth,
           opacity: !headerWidth ? 0 : 1,
-          backgroundColor: !activeHeader ? 'transparent' : tinycolor(color).darken(2).toRgbString(),
+          backgroundColor: !activeHeader ? 'transparent' : new TinyColor(color).darken(2).toRgbString(),
         }}
       >
         <div className='nav-header-content' style={{ minHeight: 36 }}>

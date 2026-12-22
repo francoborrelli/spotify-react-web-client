@@ -13,7 +13,7 @@ import { isRightLayoutOpen } from '../../../../store/slices/ui';
 
 // Utils
 import dayjs from 'dayjs';
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { sumTracksLength } from '../../../../utils/spotify/sumTracksLength';
 
 // Constants
@@ -82,7 +82,7 @@ export const AlbumHeader: FC<AlbumHeaderProps> = ({ container, sectionContainer,
           width: headerWidth,
           backgroundColor: !activeHeader
             ? 'transparent'
-            : tinycolor(color).darken(10).toRgbString(),
+            : new TinyColor(color).darken(10).toRgbString(),
         }}
       >
         <div className='nav-header-content' style={{ opacity: !activeHeader ? 0 : 1 }}>

@@ -19,7 +19,7 @@ import { searchEpisodes } from '../../services/search';
 import { fetchMoreLikeArtistItems } from '../../pages/Home/utils/fetchMoreLikeArtistItems';
 
 // Utils
-import { groupBy, uniq, uniqBy } from 'lodash';
+import { groupBy, uniq, uniqBy } from '../../utils/collections';
 
 // Constants
 import {

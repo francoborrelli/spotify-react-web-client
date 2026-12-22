@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector } from '../../store/store';
 
 // Utils
 import { getImageAnalysis2 } from '../../utils/imageAnyliser';
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 
 // Constants
 import { DEFAULT_PAGE_COLOR } from '../../constants/spotify';
@@ -35,7 +35,7 @@ export const GenrePage = memo(() => {
     if (category && category.icons.length) {
       const { url } = category.icons[0];
       getImageAnalysis2(url).then((color) => {
-        setColor(tinycolor(color).saturate(60).lighten(10).toHexString());
+        setColor(new TinyColor(color).saturate(60).lighten(10).toHexString());
       });
     }
   }, [category]);

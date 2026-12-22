@@ -36,7 +36,7 @@ import yourLibraryReducer from './slices/yourLibrary';
 import searchHistoryReducer from './slices/searchHistory';
 import artistDiscographyReducer from './slices/discography';
 import editPlaylistModalReducer from './slices/editPlaylistModal';
-import expireReducer from 'redux-persist-expire';
+import { createExpireTransform } from './transforms/expireTransform';
 
 const appReducer = combineReducers({
   ui: uiReducer,
@@ -61,8 +61,9 @@ const appReducer = combineReducers({
   [api.reducerPath]: api.reducer,
 });
 
-// @ts-ignore
-const rootReducer = (state, action) => {
+type AppState = ReturnType<typeof appReducer>;
+
+const rootReducer = (state: AppState | undefined, action: Parameters<typeof appReducer>[1]): AppState => {
   if (action.type === 'auth/removeUser') {
     return appReducer(undefined, action);
   }
@@ -71,12 +72,17 @@ const rootReducer = (state, action) => {
 
 const whitelist = ['language', 'ui', 'searchHistory'] as string[];
 
-const persistedReducer = persistReducer(
+const persistedReducer = persistReducer<AppState>(
   {
     storage,
     whitelist,
-    key: 'root',
-    transforms: [expireReducer('searchHistory', { expireSeconds: 60 * 60 * 24 })],
+    key: 'spotify-client',
+    transforms: [
+      createExpireTransform('searchHistory', {
+        expireSeconds: 60 * 60 * 24,
+        expiredState: { items: [] },
+      }),
+    ],
   },
   rootReducer
 );

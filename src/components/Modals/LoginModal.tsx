@@ -13,7 +13,7 @@ import { useAppDispatch, useAppSelector } from '../../store/store';
 import { DEFAULT_PAGE_COLOR } from '../../constants/spotify';
 
 // Utils
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { useTranslation } from 'react-i18next';
 import { getImageAnalysis2 } from '../../utils/imageAnyliser';
 import useIsMobile from '../../utils/isMobile';
@@ -35,7 +35,7 @@ export const LoginModal = memo(() => {
   useEffect(() => {
     if (imgUrl) {
       getImageAnalysis2(imgUrl).then((color) => {
-        let colorObj = tinycolor(color);
+        let colorObj = new TinyColor(color);
         while (colorObj.isLight()) {
           colorObj = colorObj.darken(10);
         }

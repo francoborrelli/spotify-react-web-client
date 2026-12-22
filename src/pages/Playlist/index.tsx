@@ -14,7 +14,7 @@ import { useAppDispatch, useAppSelector } from '../../store/store';
 
 // Constants
 import { DEFAULT_PAGE_COLOR } from '../../constants/spotify';
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 
 const PlaylistView: FC<{ container: RefObject<HTMLDivElement | null> }> = (props) => {
   const dispatch = useAppDispatch();
@@ -27,7 +27,7 @@ const PlaylistView: FC<{ container: RefObject<HTMLDivElement | null> }> = (props
   useEffect(() => {
     if (playlist && playlist.images?.length) {
       getImageAnalysis2(playlist?.images[0].url).then((color) => {
-        let item = tinycolor(color);
+        let item = new TinyColor(color);
         while (item.isLight()) {
           item = item.darken(10);
         }

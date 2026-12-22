@@ -6,7 +6,7 @@ import { TrackActionsWrapper } from '../../../../components/Actions/TrackActions
 import { useAppSelector } from '../../../../store/store';
 
 // Utils
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import useIsMobile from '../../../../utils/isMobile';
 import { getImageAnalysis2 } from '../../../../utils/imageAnyliser';
 
@@ -52,7 +52,7 @@ export const HorizontalCard: FC<HorizontalCardProps> = memo(({ item, setColor })
           !isMobile
             ? () => {
                 getImageAnalysis2(imageUrl).then((r) => {
-                  let color = tinycolor(r);
+                  let color = new TinyColor(r);
                   while (color.isLight()) {
                     color = color.darken(10);
                   }

@@ -9,7 +9,7 @@ import { OtherAlbums } from '../../components/otherAlbums';
 import { memo, useMemo, type FC } from 'react';
 
 // Utils
-import { groupBy } from 'lodash';
+import { groupBy } from '../../../../utils/collections';
 import { useTranslation } from 'react-i18next';
 
 // Redux

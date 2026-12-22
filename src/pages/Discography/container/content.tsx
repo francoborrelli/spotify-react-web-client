@@ -2,7 +2,7 @@ import { memo, useMemo } from 'react';
 import { useAppSelector } from '../../../store/store';
 import { GridItemList } from '../../../components/Lists/list';
 import { getAlbumDescription } from '../../../utils/getDescription';
-import { orderBy } from 'lodash';
+import { orderBy } from '../../../utils/collections';
 
 export const DiscographyContent = memo(() => {
   const filter = useAppSelector((state) => state.artistDiscography.filter);

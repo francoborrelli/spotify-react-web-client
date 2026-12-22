@@ -3,7 +3,6 @@ import { Divider } from 'antd';
 import SongView from './Song';
 import { PlaylistTableHeader } from './header';
 import { PlaylistControls } from '../controls';
-import ReactDragListView from 'react-drag-listview';
 import { PlaylistRecommendations } from '../recommendations';
 
 // Services
@@ -17,7 +16,7 @@ import { useAppDispatch, useAppSelector } from '../../../store/store';
 import { DEFAULT_PAGE_COLOR } from '../../../constants/spotify';
 
 // Interfaces
-import { memo, useMemo, type FC } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, type FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
@@ -52,6 +51,27 @@ export const PlaylistList: FC<PlaylistListProps> = memo(({ color }) => {
   }, [tracks, search, isSearching]);
 
   const hasNoSearchResults = isSearching && visibleTracks.length === 0;
+  const dragFromRef = useRef<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const handleReorder = useCallback(
+    (from: number, to: number) => {
+      if (from === to || !playlist?.id || !playlist.snapshot_id || !tracks[from]) return;
+      playlistService
+        .reorderPlaylistItems(
+          playlist.id,
+          [tracks[from].track.uri],
+          from,
+          to,
+          1,
+          playlist.snapshot_id
+        )
+        .then(() => {
+          dispatch(playlistActions.reorderTracks({ from, to }));
+        });
+    },
+    [dispatch, playlist?.id, playlist?.snapshot_id, tracks]
+  );
 
   return (
     <div
@@ -91,32 +111,43 @@ export const PlaylistList: FC<PlaylistListProps> = memo(({ color }) => {
             <div style={{ paddingBottom: 30 }}>
               {canEdit && !isSearching ? (
                 <div>
-                  <ReactDragListView
-                    nodeSelector='button'
-                    lineClassName='drag-line'
-                    onDragEnd={(from, to) => {
-                      playlistService
-                        .reorderPlaylistItems(
-                          playlist?.id!,
-                          [tracks[from].track.uri],
-                          from,
-                          to,
-                          1,
-                          playlist?.snapshot_id!
-                        )
-                        .then(() => {
-                          dispatch(playlistActions.reorderTracks({ from, to }));
-                        });
-                    }}
-                  >
-                    {visibleTracks.map(({ song, index }) => (
-                      <SongView
-                        song={song}
-                        key={`${song.added_at}-${song.track.id}`}
-                        index={index}
-                      />
-                    ))}
-                  </ReactDragListView>
+                  {visibleTracks.map(({ song, index }) => (
+                    <div
+                      key={`${song.added_at}-${song.track.id}`}
+                      draggable
+                      onDragStart={(e) => {
+                        dragFromRef.current = index;
+                        e.dataTransfer.effectAllowed = 'move';
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dragOverIndex !== index) setDragOverIndex(index);
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverIndex === index) setDragOverIndex(null);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const from = dragFromRef.current;
+                        dragFromRef.current = null;
+                        setDragOverIndex(null);
+                        if (from !== null && from !== index) {
+                          handleReorder(from, index);
+                        }
+                      }}
+                      onDragEnd={() => {
+                        dragFromRef.current = null;
+                        setDragOverIndex(null);
+                      }}
+                      style={{
+                        borderTop:
+                          dragOverIndex === index ? '2px solid #1db954' : '2px solid transparent',
+                      }}
+                    >
+                      <SongView song={song} index={index} />
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <div>

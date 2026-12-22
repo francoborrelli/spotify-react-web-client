@@ -4,7 +4,7 @@ import { FC, memo, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 // Utils
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { getImageAnalysis } from '../../../utils/imageAnyliser';
 
 // Interfaces
@@ -20,7 +20,7 @@ export const BrowseCard: FC<{ category: Category }> = memo(({ category }) => {
     if (category.icons.length) {
       const { url } = category.icons[0];
       getImageAnalysis(url).then((color) => {
-        setColor(tinycolor(color).saturate(60).lighten(30).toHexString());
+        setColor(new TinyColor(color).saturate(60).lighten(30).toHexString());
       });
     }
   }, [category.icons]);

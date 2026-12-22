@@ -1,7 +1,7 @@
 import { Dropdown, message } from 'antd';
 import type { MenuProps } from 'antd';
 import dayjs from 'dayjs';
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 import { memo, useCallback, useEffect, useMemo, useState, type FC, type MouseEvent } from 'react';
 
 import { AddToLibrary, MenuDots, Pause, Play } from '../../../../components/Icons';
@@ -44,7 +44,7 @@ export const EpisodeCard: FC<EpisodeCardProps> = memo(({ episode }) => {
     if (!imageUrl) return;
 
     getImageAnalysis2(imageUrl).then((rgb) => {
-      let color = tinycolor(rgb);
+      let color = new TinyColor(rgb);
       while (color.isLight()) {
         color = color.darken(12);
       }

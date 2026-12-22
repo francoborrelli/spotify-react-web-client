@@ -1,9 +1,9 @@
 // Components
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Col, Row } from 'antd';
 import VolumeControls from './Volume';
 import { Tooltip } from '../../../Tooltip';
 import { FullScreenPlayer } from '../../../FullScreen';
-import { FullScreen, useFullScreenHandle } from 'react-full-screen';
 
 // Icons
 import {
@@ -87,20 +87,42 @@ const QueueButton = () => {
 
 const ExpandButton = () => {
   const { t } = useTranslation(['playingBar']);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
 
-  const handle = useFullScreenHandle();
   const isQueueOpen = useAppSelector((state) => !state.ui.queueCollapsed);
+
+  useEffect(() => {
+    const onChange = () => {
+      setActive(document.fullscreenElement === containerRef.current);
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  const enter = useCallback(() => {
+    containerRef.current?.requestFullscreen?.().catch(() => {});
+  }, []);
+
+  const exit = useCallback(async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen?.().catch(() => {});
+    }
+  }, []);
 
   return (
     <>
-      <FullScreen handle={handle}>
-        <FullScreenPlayer onExit={handle.exit} />
-      </FullScreen>
+      <div
+        ref={containerRef}
+        className={active ? 'fullscreen fullscreen-enabled' : 'fullscreen'}
+      >
+        <FullScreenPlayer onExit={exit} />
+      </div>
 
       <Tooltip title={t('Full Screen')}>
         <button
           className='tablet-hidden'
-          onClick={handle.enter}
+          onClick={enter}
           style={{
             marginRight: 5,
             cursor: isQueueOpen ? 'pointer' : 'not-allowed',

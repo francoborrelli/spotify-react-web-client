@@ -1,4 +1,4 @@
-import shuffle from 'lodash/shuffle';
+import { shuffle } from '../../../utils/collections';
 
 import { artistService } from '../../../services/artist';
 import { querySearch } from '../../../services/search';

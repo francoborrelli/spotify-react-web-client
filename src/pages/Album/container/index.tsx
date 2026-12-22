@@ -12,7 +12,7 @@ import { useAppSelector } from '../../../store/store';
 
 // Constants
 import { DEFAULT_PAGE_COLOR } from '../../../constants/spotify';
-import tinycolor from 'tinycolor2';
+import { TinyColor } from '@ctrl/tinycolor';
 
 const AlbumPageContainer: FC<{ container: RefObject<HTMLDivElement | null> }> = (props) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -23,7 +23,7 @@ const AlbumPageContainer: FC<{ container: RefObject<HTMLDivElement | null> }> = 
   useEffect(() => {
     if (album && album.images?.length) {
       getImageAnalysis2(album.images[0].url).then((r) => {
-        let color = tinycolor(r);
+        let color = new TinyColor(r);
         while (color.isLight()) {
           color = color.darken(10);
         }
