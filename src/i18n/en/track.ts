@@ -13,4 +13,9 @@ export const track = {
   'Popular Albums by': 'Popular Albums by',
   'Track not found': 'Track not found',
   'More options for': 'More options for',
+  'No track playing': 'No track is currently playing.',
+  'Cover art': 'Cover art',
+  'Full screen': 'Full screen',
+  'Exit full screen': 'Exit full screen',
+  Close: 'Close',
 };

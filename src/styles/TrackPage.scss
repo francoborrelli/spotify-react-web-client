@@ -290,8 +290,17 @@
       margin-top: 0;
     }
 
+    .showMore {
+      padding: 0;
+    }
+
     .horizontal-grid-carousel__track {
-      margin-left: -16px;
+      margin-left: -0.7rem;
+    }
+
+    .playlist-card-info {
+      padding-left: 0.7rem;
+      padding-right: 0.7rem;
     }
   }
 }

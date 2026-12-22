@@ -20,20 +20,46 @@ import { useTranslation } from 'react-i18next';
 
 // Redux
 import { uiActions } from '../../../../store/slices/ui';
-import { languageActions } from '../../../../store/slices/language';
 import { useAppDispatch, useAppSelector } from '../../../../store/store';
 
+// Router
+import { useLocation, useNavigate } from 'react-router-dom';
+
 const LyricsButton = () => {
-  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useTranslation(['playingBar']);
+
+  const hasCurrentTrack = useAppSelector(
+    (state) => !!state.spotify.state?.track_window?.current_track?.id
+  );
+
+  const active = location.pathname === '/lyrics';
+
+  const handleClick = () => {
+    if (!hasCurrentTrack && !active) return;
+    if (active) {
+      navigate(-1);
+    } else {
+      navigate('/lyrics');
+    }
+  };
 
   return (
     <Tooltip title={t('Lyrics')}>
       <button
-        style={{ marginLeft: 5, marginRight: 5 }}
-        onClick={() => dispatch(languageActions.openLanguageModal())}
+        type='button'
+        disabled={!hasCurrentTrack && !active}
+        className={active ? 'active-icon-button' : ''}
+        style={{
+          marginLeft: 5,
+          marginRight: 5,
+          cursor: hasCurrentTrack || active ? 'pointer' : 'not-allowed',
+          opacity: hasCurrentTrack || active ? 1 : 0.4,
+        }}
+        onClick={handleClick}
       >
-        <MicrophoneIcon />
+        <MicrophoneIcon active={active} />
       </button>
     </Tooltip>
   );

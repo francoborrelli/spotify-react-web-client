@@ -31,6 +31,7 @@ const Home = lazy(() => import('./pages/Home'));
 const Page404 = lazy(() => import('./pages/404'));
 const AlbumView = lazy(() => import('./pages/Album'));
 const TrackView = lazy(() => import('./pages/Track'));
+const LyricsView = lazy(() => import('./pages/Lyrics'));
 const AudiobookView = lazy(() => import('./pages/Audiobook'));
 const GenrePage = lazy(() => import('./pages/Genre'));
 const BrowsePage = lazy(() => import('./pages/Browse'));
@@ -141,6 +142,10 @@ const RoutesComponent = memo(() => {
           public: true,
           path: '/track/:trackId',
           element: <TrackView container={container} />,
+        },
+        {
+          path: '/lyrics',
+          element: <LyricsView container={container} />,
         },
         {
           public: true,

@@ -1,0 +1,266 @@
+@use './variables.scss' as *;
+
+.lyrics-page {
+  min-height: calc(100vh - 150px);
+  width: 100%;
+  position: relative;
+  transition: background-color 0.6s ease;
+  padding-bottom: 120px;
+
+  &--fullscreen {
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &--cover {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 150px);
+    min-height: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+
+    &.lyrics-page--fullscreen {
+      height: 100vh;
+    }
+  }
+
+  &--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+  }
+
+  &__header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 28px 14px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 100%);
+    pointer-events: none;
+
+    @media (max-width: $desktop-breakpoint) {
+      padding: 12px 18px 12px;
+    }
+  }
+
+  &__track-title {
+    pointer-events: auto;
+    display: inline-block;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+  }
+
+  &__toolbar {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  &__tool-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      transform 0.15s ease;
+
+    &:hover {
+      color: #fff;
+      transform: scale(1.06);
+    }
+
+    &--active {
+      color: #fff;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 50%;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background-color: #fff;
+        transform: translateX(-50%);
+      }
+    }
+  }
+
+  &__divider {
+    width: 1px;
+    height: 16px;
+    margin: 0 6px;
+    background-color: rgba(255, 255, 255, 0.22);
+  }
+
+  &__cover-view {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 0 32px 24px;
+    text-align: center;
+  }
+
+  &__cover-img {
+    width: min(400px, 50vh, 72vw);
+    max-height: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  }
+
+  &__cover-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 600px;
+  }
+
+  &__cover-title {
+    margin: 0;
+    color: #fff;
+    font-family: SpotifyMixUITitle, SpotifyMixUI, sans-serif;
+    font-size: clamp(1.4rem, 2.6vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.2;
+    text-decoration: none;
+
+    &:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+  }
+
+  &__cover-artists {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  &__cover-artist-link {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+  }
+
+  &__state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 55vh;
+    padding: 32px 24px;
+  }
+
+  &__empty-text {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 16px 48px 64px;
+
+    @media (max-width: $desktop-breakpoint) {
+      gap: 14px;
+      padding: 8px 20px 64px;
+    }
+  }
+
+  &__spacer {
+    height: 16px;
+  }
+
+  &__line {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font-family: SpotifyMixUITitle, SpotifyMixUI, sans-serif;
+    font-size: clamp(1.5rem, 3.1vw, 2.65rem);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+    transition:
+      color 0.2s ease,
+      opacity 0.2s ease;
+
+    &--synced {
+      cursor: pointer;
+
+      &:hover {
+        color: #fff;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+    }
+
+    &--past {
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    &--active {
+      color: #fff;
+    }
+
+    &--upcoming {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    &--plain {
+      color: rgba(255, 255, 255, 0.92);
+    }
+  }
+}
