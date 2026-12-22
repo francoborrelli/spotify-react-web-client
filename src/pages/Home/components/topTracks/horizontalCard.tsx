@@ -102,7 +102,7 @@ export const HorizontalCard: FC<HorizontalCardProps> = memo(({ item, setColor })
             {isCurrent && isPlaying ? (
               <img height={14} alt={item.name} src={EQUILISER_IMAGE} />
             ) : null}
-            <PlayCircle size={16} isCurrent={isCurrent} context={{ uris: [item.uri] }} />
+            <PlayCircle size={13} isCurrent={isCurrent} context={{ uris: [item.uri] }} />
           </div>
         </div>
       </div>

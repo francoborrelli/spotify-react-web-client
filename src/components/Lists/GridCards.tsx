@@ -61,7 +61,7 @@ const Card = ({
     <div
       onClick={onClick}
       style={{ cursor: 'pointer' }}
-      className='playlist-card relative rounded-lg overflow-hidden  hover:bg-spotify-gray-lightest transition'
+      className='playlist-card relative rounded-lg overflow-hidden transition'
     >
       <div
         style={{ position: 'relative' }}
@@ -225,7 +225,7 @@ export const TrackCard = ({
           description={description}
           context={{ uris: [item.uri] }}
           image={item.album.images[0]?.url}
-          onClick={() => navigate(`/album/${item.album.id}`)}
+          onClick={() => navigate(`/track/${item.id}`)}
         />
       </div>
     </TrackActionsWrapper>

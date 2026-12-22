@@ -117,7 +117,13 @@ const Title = (props: ComponentProps) => {
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <div className='flex flex-row items-center'>
               <p className={`title text-left ${isCurrent ? 'active' : ''}`}>
-                <span>{song.name}</span>{' '}
+                <Link
+                  to={`/track/${song.id}`}
+                  className='song-title-link'
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span>{song.name}</span>
+                </Link>{' '}
                 {song.explicit && !isList ? <span className='explicit'>E</span> : null}
               </p>
             </div>
@@ -157,7 +163,13 @@ const TitleWithCover = (props: ComponentProps) => {
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <div className='flex flex-row items-center'>
               <p className={`title text-left ${isCurrent ? 'active' : ''}`}>
-                <span>{song.name}</span>{' '}
+                <Link
+                  to={`/track/${song.id}`}
+                  className='song-title-link'
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span>{song.name}</span>
+                </Link>{' '}
                 {song.explicit && !isList ? <span className='explicit'>E</span> : null}
               </p>
             </div>

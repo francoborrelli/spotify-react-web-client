@@ -1,0 +1,307 @@
+@use './variables.scss' as *;
+
+.track-page {
+  &__hero {
+    overflow: auto;
+    position: relative;
+  }
+
+  &__header-content {
+    padding: 32px 30px 24px;
+
+    @media (max-width: $desktop-breakpoint) {
+      padding: 20px 16px;
+    }
+  }
+
+  &__cover-wrap {
+    display: flex;
+    align-items: flex-end;
+  }
+
+  &__cover {
+    aspect-ratio: 1 / 1;
+    max-width: 232px;
+    width: 100%;
+    border-radius: 4px;
+    object-fit: cover;
+    box-shadow: 0 4px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  &__header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__type {
+    margin: 0;
+    color: $text-primary-color;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__title {
+    margin: 0;
+    color: $text-primary-color;
+    font-family: SpotifyMixUITitle, SpotifyMixUI, sans-serif;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    word-break: break-word;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  &__meta-artist {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $text-primary-color;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__meta-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  &__meta-link {
+    color: $text-primary-color;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__meta-dot {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  &__body {
+    min-height: 60vh;
+    padding: 24px 30px 48px;
+
+    @media (max-width: $desktop-breakpoint) {
+      padding: 16px 12px 60px;
+    }
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  &__save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  &__lyrics-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+    gap: 48px;
+    align-items: start;
+    margin-bottom: 44px;
+
+    @media (max-width: $desktop-small-breakpoint) {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+  }
+
+  &__lyrics {
+    min-width: 0;
+  }
+
+  &__lyrics-lines {
+    margin-top: 16px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 1rem;
+    line-height: 1.7;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__lyrics-spacer {
+    height: 0.75rem;
+  }
+
+  &__lyrics-empty {
+    margin-top: 14px;
+    color: $text-secondary-color;
+    font-size: 0.925rem;
+  }
+
+  &__lyrics-toggle {
+    margin-top: 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $text-primary-color;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__artists {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 28px;
+
+    @media (max-width: $desktop-small-breakpoint) {
+      padding-top: 0;
+    }
+  }
+
+  &__artist-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+
+      .track-page__artist-name {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__artist-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  &__artist-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__artist-role {
+    color: $text-primary-color;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  &__artist-name {
+    color: $text-primary-color;
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__section {
+    margin-bottom: 40px;
+  }
+
+  &__section-header {
+    margin-bottom: 14px;
+  }
+
+  &__section-title {
+    margin: 0;
+    color: $text-primary-color;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  &__section-subtitle,
+  &__section-eyebrow {
+    margin: 2px 0 0;
+    color: $text-secondary-color;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  &__artist-heading-link {
+    display: inline-block;
+    color: $text-primary-color;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__track-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__show-more {
+    margin-top: 12px;
+    padding-left: 12px;
+  }
+
+  &__carousel-section {
+    margin-top: 32px;
+
+    .playlist-header {
+      margin-left: 0;
+      margin-top: 0;
+    }
+
+    .horizontal-grid-carousel__track {
+      margin-left: -16px;
+    }
+  }
+}
+
+.song-title-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    color: inherit;
+    text-decoration: underline;
+  }
+}

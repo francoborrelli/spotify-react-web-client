@@ -1,0 +1,16 @@
+export const track = {
+  Song: 'Canción',
+  Lyrics: 'Letras',
+  Artist: 'Artista',
+  'Show more': 'Ver más',
+  'Show less': 'Ver menos',
+  'Show all': 'Mostrar todo',
+  'No lyrics available': 'No hay letras disponibles para esta canción.',
+  Recommendations: 'Recomendaciones',
+  'Based on this song': 'basadas en esta canción',
+  'Popular Tracks by': 'Canciones populares de',
+  'Popular Releases by': 'Lanzamientos populares de',
+  'Popular Albums by': 'Álbumes populares de',
+  'Track not found': 'Canción no encontrada',
+  'More options for': 'Más opciones para',
+};

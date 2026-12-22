@@ -18,6 +18,7 @@
 @use './podcasts.scss';
 @use './Artist.scss';
 @use './Devices.scss';
+@use './TrackPage.scss';
 
 .ant-drawer-body {
   background-color: $background-color;
@@ -212,10 +213,10 @@ h3 {
 .ant-dropdown-menu-root {
   -webkit-app-region: no-drag !important;
   background-color: #202020 !important;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: none !important;
   border-radius: 8px !important;
-  -webkit-box-shadow: 0 16px 24px rgba(0, 0, 0, 0.45), 0 6px 8px rgba(0, 0, 0, 0.3) !important;
-  box-shadow: 0 16px 24px rgba(0, 0, 0, 0.45), 0 6px 8px rgba(0, 0, 0, 0.3) !important;
+  -webkit-box-shadow: 0 16px 24px rgba(0, 0, 0, 0.3), 0 6px 8px rgba(0, 0, 0, 0.2) !important;
+  box-shadow: 0 16px 24px rgba(0, 0, 0, 0.3), 0 6px 8px rgba(0, 0, 0, 0.2) !important;
   max-height: calc(100vh - 24px) !important;
   max-width: 350px !important;
   min-width: 210px !important;

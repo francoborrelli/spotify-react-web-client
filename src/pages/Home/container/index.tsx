@@ -53,7 +53,7 @@ const HomePageContainer: FC<HomePageContainerProps> = memo((props) => {
         className={`Home-seccion${section === 'PODCAST' ? ' Home-seccion--podcasts' : ''}${user ? ' Home-seccion--authenticated' : ''}`}
         style={{
           // Keep first-section spacing even when TopTracks (or other lead blocks) don't render
-          paddingTop: section === 'PODCAST' ? (isMobile ? 64 : 0) : 92,
+          paddingTop: section === 'PODCAST' ? (isMobile ? 64 : 0) : 74,
           backgroundColor: pageColor,
         }}
       >

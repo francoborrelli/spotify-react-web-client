@@ -17,11 +17,8 @@
     .playlist-card {
       padding: 5px;
       --tw-bg-opacity: 0.5;
+      --card-hover-bg: #282828;
       background-color: rgb(40 40 40 / var(--tw-bg-opacity));
-
-      &:hover {
-        background-color: #282828 !important;
-      }
 
       img {
         width: 90px;

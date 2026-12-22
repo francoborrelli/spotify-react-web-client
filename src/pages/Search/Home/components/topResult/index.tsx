@@ -66,7 +66,7 @@ const Card = memo(
           if (onClick) onClick();
           navigate(link);
         }}
-        className='playlist-card relative rounded-lg overflow-hidden  hover:bg-spotify-gray-lightest transition'
+        className='playlist-card relative rounded-lg overflow-hidden transition'
       >
         <div
           style={{ position: 'relative' }}

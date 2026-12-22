@@ -24,9 +24,11 @@
 
 .home-section-reveal {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 0fr;
   opacity: 0;
   pointer-events: none;
+  width: 100%;
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
@@ -42,6 +44,7 @@
 
   &__inner {
     min-height: 0;
+    min-width: 0;
     overflow-x: visible;
     overflow-y: clip;
     translate: 0 -8px;
@@ -60,6 +63,7 @@
   }
 
   &__content {
+    min-width: 0;
     padding-bottom: var(--home-section-row-gap, 0px);
   }
 }
@@ -67,9 +71,9 @@
 .home-top-tracks {
   box-sizing: border-box;
   display: grid;
-  gap: 10px 12px;
+  gap: 8px 10px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-bottom: 24px;
+  margin-bottom: 18px;
   padding-inline: 15px 16px;
   width: 100%;
 
@@ -79,13 +83,13 @@
 
   @media (max-width: $desktop-breakpoint) {
     gap: 8px;
-    margin-bottom: 16px;
-    padding-inline: 0;
+    margin-bottom: 14px;
+    padding-inline: 15px;
   }
 }
 
 .horizontal-playlist {
-  --item-height: 64px;
+  --item-height: 48px;
 
   align-items: center;
   background-color: hsla(0, 0%, 100%, 0.08);
@@ -101,12 +105,8 @@
   -webkit-user-select: none;
   user-select: none;
 
-  @media (max-width: 1200px) {
-    --item-height: 56px;
-  }
-
   @media (max-width: $desktop-breakpoint) {
-    --item-height: 48px;
+    --item-height: 44px;
   }
 
   .img-container {
@@ -145,7 +145,7 @@
     height: 100%;
     justify-content: space-between;
     min-width: 0;
-    padding-inline: 16px 12px;
+    padding-inline: 12px 10px;
 
     @media (max-width: $desktop-breakpoint) {
       padding-inline: 10px 8px;
@@ -166,21 +166,17 @@
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
         display: -webkit-box;
-        font-size: 0.9375rem;
+        font-size: 0.8125rem;
         font-weight: 700;
-        line-height: 1.3;
+        line-height: 1.25;
         margin: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: normal;
         word-break: break-word;
 
-        @media (max-width: 1200px) {
-          font-size: 0.875rem;
-        }
-
         @media (max-width: $desktop-breakpoint) {
-          font-size: 0.8125rem;
+          font-size: 0.75rem;
           line-height: 1.2;
         }
       }
@@ -197,11 +193,14 @@
       }
 
       .circle-play {
+        block-size: 32px;
+        inline-size: 32px;
         margin-right: 0 !important;
+        min-block-size: 32px;
         opacity: 0;
         pointer-events: none;
         position: absolute;
-        right: 12px;
+        right: 8px;
         top: 50%;
         transform: translateY(-50%);
         transition:
@@ -219,16 +218,19 @@
     }
   }
 
-  &:hover {
+  &:hover,
+  &:focus-within {
     background-color: hsla(0, 0%, 100%, 0.2);
 
-    .button-container img {
-      opacity: 0;
-    }
+    .text-container .button-container {
+      img {
+        opacity: 0;
+      }
 
-    .circle-play {
-      opacity: 1;
-      pointer-events: auto;
+      .circle-play {
+        opacity: 1;
+        pointer-events: auto;
+      }
     }
   }
 
@@ -272,6 +274,39 @@
 // }
 
 .playlist-card {
+  isolation: isolate;
+
+  &::before {
+    background-color: var(--card-hover-bg, hsla(0, 0%, 100%, 0.1));
+    border-radius: inherit;
+    content: '';
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.86;
+      transition:
+        scale 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 0.2s ease-out;
+    }
+  }
+
+  &:hover::before,
+  &:focus-within::before {
+    opacity: 1;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 1;
+    }
+  }
+
   .circle-play-div {
     position: absolute;
     right: 10px;
@@ -317,6 +352,10 @@
   }
 
   @media (max-width: $desktop-breakpoint) {
+    &::before {
+      display: none;
+    }
+
     &:hover {
       background-color: transparent !important;
     }
@@ -661,6 +700,7 @@
 .home {
   .grid-item-list-header {
     margin-bottom: 4px;
+    padding-bottom: 8px;
   }
 
   .playlist-header {
@@ -679,17 +719,25 @@
   }
 
   .horizontal-grid-carousel {
-    margin-inline: calc(-1 * var(--home-section-padding, 20px));
-    width: calc(100% + (2 * var(--home-section-padding, 20px)));
+    margin-inline-end: calc(-1 * var(--home-section-padding, 20px));
+    margin-inline-start: calc(
+      -1 * var(--home-section-padding-left, var(--home-section-padding, 20px))
+    );
+    width: calc(
+      100% + var(--home-section-padding-left, var(--home-section-padding, 20px)) +
+        var(--home-section-padding, 20px)
+    );
 
     .horizontal-grid-carousel__track {
       padding-inline-end: var(--home-section-padding, 20px);
-      padding-inline-start: calc(var(--home-section-padding, 20px) + 15px);
+      padding-inline-start: calc(
+        var(--home-section-padding-left, var(--home-section-padding, 20px)) + 15px
+      );
     }
   }
 
   .guest .horizontal-grid-carousel__track {
-    padding-inline-start: var(--home-section-padding, 20px);
+    padding-inline-start: var(--home-section-padding-left, var(--home-section-padding, 20px));
   }
 }
 

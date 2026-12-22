@@ -86,7 +86,13 @@ const SongDetails: FC<{ isMobile?: boolean }> = memo((props) => {
           onSavedToggle={handleToggle}
         >
           <p className='text-white font-bold song-title' title={current_track?.name}>
-            {current_track?.name}
+            {current_track?.id ? (
+              <Link to={`/track/${current_track.id}`} className='song-title-link'>
+                {current_track.name}
+              </Link>
+            ) : (
+              current_track?.name
+            )}
           </p>
         </TrackActionsWrapper>
         <span

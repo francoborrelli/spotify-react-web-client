@@ -1,6 +1,7 @@
 import { home } from './home';
 import { album } from './album';
 import { order } from './order';
+import { track } from './track';
 import { artist } from './artist';
 import { search } from './search';
 import { errors } from './errors';
@@ -14,6 +15,7 @@ export {
   home,
   album,
   order,
+  track,
   artist,
   errors,
   search,

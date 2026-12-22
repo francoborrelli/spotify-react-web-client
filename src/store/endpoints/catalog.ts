@@ -1,18 +1,37 @@
 import { api, runQuery } from '../api';
 
-import { artistService } from '../../services/artist';
+// Services
 import { userService } from '../../services/users';
+import { artistService } from '../../services/artist';
 import { albumsService } from '../../services/albums';
+import { tracksService } from '../../services/tracks';
+import { querySearch } from '../../services/search';
 import { playlistService } from '../../services/playlists';
 
+// Utils
+import { orderBy } from '../../utils/collections';
+
+// Types
 import type { RootState } from '../store';
-import type { Album, AlbumFullObject } from '../../interfaces/albums';
-import type { Track } from '../../interfaces/track';
 import type { User } from '../../interfaces/user';
-import type { Playlist, PlaylistItem } from '../../interfaces/playlists';
-import type { ArtistPageData } from '../slices/artist';
+import type { Artist } from '../../interfaces/artist';
 import type { AlbumPageData } from '../slices/album';
+import type { ArtistPageData } from '../slices/artist';
 import type { PlaylistPageData } from '../slices/playlist';
+import type { Track, TrackWithSave } from '../../interfaces/track';
+import type { Album, AlbumFullObject } from '../../interfaces/albums';
+import type { Playlist, PlaylistItem } from '../../interfaces/playlists';
+
+export interface TrackPageData {
+  track: Track;
+  saved: boolean;
+  artists: Artist[];
+  lyrics: string[] | null;
+  popularAlbums: Album[];
+  popularReleases: Album[];
+  recommendations: TrackWithSave[];
+  artistPopularTracks: TrackWithSave[];
+}
 
 // Catalog (mostly immutable) page queries. Each endpoint's queryFn composes the existing service
 // calls — identical to what the old page thunks did — so RTK Query adds caching/dedup/SWR on top
@@ -167,7 +186,119 @@ const catalogApi = api.injectEndpoints({
       keepUnusedDataFor: 120,
       providesTags: (_res, _err, id) => [{ type: 'Playlist', id }],
     }),
+
+    getTrackPage: build.query<TrackPageData, string>({
+      async queryFn(id, { getState }) {
+        return runQuery(async () => {
+          const user = (getState() as RootState).auth.user;
+
+          const trackRes = await tracksService.fetchTrack(id);
+          const track = trackRes.data;
+          const primaryArtist = track.artists[0];
+          const artistIds = track.artists.map((a) => a.id).filter(Boolean);
+
+          const [artistsRes, releasesRes, recRes, popularSearchRes, lyrics] = await Promise.all([
+            artistIds.length
+              ? artistService.fetchArtists(artistIds).catch(() => ({ data: { artists: [] as Artist[] } }))
+              : Promise.resolve({ data: { artists: [] as Artist[] } }),
+            primaryArtist?.id
+              ? artistService
+                  .fetchArtistAlbums(primaryArtist.id, {
+                    limit: 10,
+                    include_groups: 'album,single' as any,
+                  })
+                  .catch(() => ({ data: { items: [] as Album[] } }))
+              : Promise.resolve({ data: { items: [] as Album[] } }),
+            user
+              ? playlistService
+                  .getRecommendations({
+                    seed_tracks: track.id,
+                    seed_artists: primaryArtist?.id,
+                    limit: 10,
+                  })
+                  .catch(() => ({ data: { tracks: [] as Track[] } }))
+              : Promise.resolve({ data: { tracks: [] as Track[] } }),
+            primaryArtist?.name
+              ? querySearch({
+                  q: `artist:"${primaryArtist.name}"`,
+                  type: 'track',
+                  limit: 10,
+                }).catch(() => ({ data: { tracks: { items: [] as Track[] } } }))
+              : Promise.resolve({ data: { tracks: { items: [] as Track[] } } }),
+            tracksService.fetchLyrics({
+              trackName: track.name,
+              artistName: primaryArtist?.name || '',
+              albumName: track.album?.name,
+              durationSec: track.duration_ms ? track.duration_ms / 1000 : undefined,
+            }),
+          ]);
+
+          const recommendationsRaw = (recRes.data.tracks ?? [])
+            .filter((t) => t && t.id !== track.id)
+            .slice(0, 5);
+
+          const artistPopularRaw = ((popularSearchRes.data.tracks?.items as Track[]) ?? [])
+            .filter((t) => t && t.artists?.some((a) => a.id === primaryArtist?.id))
+            .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
+
+          const idsToCheck = Array.from(
+            new Set([
+              track.id,
+              ...recommendationsRaw.map((t) => t.id),
+              ...artistPopularRaw.map((t) => t.id),
+            ])
+          );
+
+          const savedList =
+            user && idsToCheck.length
+              ? (
+                  (await userService
+                    .checkSavedTracks(idsToCheck)
+                    .catch(() => ({ data: [] as boolean[] }))) as { data: boolean[] }
+                ).data
+              : [];
+
+          const savedMap = new Map<string, boolean>();
+          idsToCheck.forEach((trackId, index) => {
+            savedMap.set(trackId, Boolean(savedList[index]));
+          });
+
+          const allReleases = orderBy(
+            ((releasesRes.data.items as Album[]) ?? []).filter(Boolean),
+            'release_date',
+            'desc'
+          );
+
+          const popularAlbums = allReleases.filter((album) => album.album_type === 'album');
+
+          return {
+            data: {
+              track,
+              saved: Boolean(savedMap.get(track.id)),
+              artists: artistsRes.data.artists ?? [],
+              lyrics,
+              popularReleases: allReleases,
+              popularAlbums,
+              recommendations: recommendationsRaw.map((t) => ({
+                ...t,
+                saved: Boolean(savedMap.get(t.id)),
+              })),
+              artistPopularTracks: artistPopularRaw.map((t) => ({
+                ...t,
+                saved: Boolean(savedMap.get(t.id)),
+              })),
+            } satisfies TrackPageData,
+          };
+        });
+      },
+      providesTags: (_res, _err, id) => [{ type: 'Track', id }],
+    }),
   }),
 });
 
-export const { useGetArtistPageQuery, useGetAlbumPageQuery, useGetPlaylistPageQuery } = catalogApi;
+export const {
+  useGetArtistPageQuery,
+  useGetAlbumPageQuery,
+  useGetPlaylistPageQuery,
+  useGetTrackPageQuery,
+} = catalogApi;
